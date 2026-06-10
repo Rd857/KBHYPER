@@ -1,0 +1,24 @@
+{
+  "name": "Golf KB Program",
+  "short_name": "Golf KB",
+  "description": "12-Week Golf Kettlebell Training Program",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0F1410",
+  "theme_color": "#0F1410",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
