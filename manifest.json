@@ -1,12 +1,12 @@
 {
-  "name": "Golf KB Program",
-  "short_name": "Golf KB",
-  "description": "12-Week Golf Kettlebell Training Program",
-  "start_url": "./index.html",
+  "name": "KB Hypertrophy",
+  "short_name": "KB Hyp",
+  "description": "Andy Galpin Principles \u00b7 4 Days/Week \u00b7 12 Weeks",
+  "start_url": "./",
   "display": "standalone",
+  "background_color": "#0A0A0A",
+  "theme_color": "#0A0A0A",
   "orientation": "portrait",
-  "background_color": "#0F1410",
-  "theme_color": "#0F1410",
   "icons": [
     {
       "src": "icon-192.png",

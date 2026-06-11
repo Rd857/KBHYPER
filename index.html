@@ -1,1146 +1,961 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no" />
-
-  <!-- PWA / iOS standalone -->
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="Golf KB" />
-  <meta name="theme-color" content="#0F1410" />
-  <meta name="mobile-web-app-capable" content="yes" />
-
-  <link rel="manifest" href="./manifest.json" />
-  <link rel="apple-touch-icon" href="./icon-192.png" />
-  <link rel="apple-touch-icon" sizes="192x192" href="./icon-192.png" />
-  <link rel="apple-touch-icon" sizes="512x512" href="./icon-512.png" />
-
-  <title>Golf KB Program</title>
-
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="KB Hypertrophy">
+  <meta name="theme-color" content="#0A0A0A">
+  <link rel="manifest" href="manifest.json">
+  <link rel="apple-touch-icon" href="icon-192.png">
+  <title>KB Hypertrophy</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;900&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
   <style>
-    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-    html, body, #root {
-      height: 100%;
-      background: #0F1410;
-      color: #E8EDE9;
-      overscroll-behavior: none;
-    }
-    body {
-      -webkit-text-size-adjust: 100%;
-      -webkit-tap-highlight-color: transparent;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-    }
-    #root {
-      padding-top: env(safe-area-inset-top);
-      padding-bottom: env(safe-area-inset-bottom);
-    }
-    button, a { touch-action: manipulation; }
-    /* Hide scrollbars on iOS tab strip */
-    ::-webkit-scrollbar { display: none; }
+
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+:root{
+  --bg:#0A0A0A;--s1:#111;--s2:#181818;--s3:#222;--border:#2A2A2A;
+  --acc:#C8840E;--hi:#F0A826;--hot:#C83018;--ok:#25996A;
+  --text:#EBEBEB;--dim:#888;--faint:#3A3A3A;
+  --mono:'JetBrains Mono','Courier New',monospace;
+  --sans:'Inter',system-ui,-apple-system,sans-serif;
+  --nav:56px;
+}
+html,body{height:100%;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font-family:var(--sans);font-size:14px;
+  line-height:1.5;overflow:hidden;-webkit-font-smoothing:antialiased}
+#root{height:100%}
+#app{display:flex;flex-direction:column;height:100vh;max-height:100vh}
+.hdr{flex:0 0 auto;background:var(--bg);border-bottom:1px solid var(--border);
+  padding:10px 16px;display:flex;align-items:center;justify-content:space-between}
+.hdr-title{font-size:18px;font-weight:900;letter-spacing:-.5px}
+.hdr-title span{color:var(--hi)}
+.ppill{font-size:10px;font-weight:700;letter-spacing:.8px;padding:4px 9px;
+  border-radius:20px;text-transform:uppercase;background:var(--acc);color:#000}
+.ppill.p3{background:var(--hot);color:#fff}
+.scroll{flex:1 1 0;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;min-height:0}
+.nav{flex:0 0 auto;background:var(--s1);border-top:1px solid var(--border);display:flex}
+.nbtn{flex:1;background:none;border:none;color:var(--dim);font-size:9px;font-weight:700;
+  font-family:var(--sans);letter-spacing:.5px;cursor:pointer;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;gap:5px;height:var(--nav);text-transform:uppercase;
+  transition:color .15s;padding:0 2px}
+.nbtn.on{color:var(--hi)} .nbtn:active{opacity:.6}
+.ndot{width:4px;height:4px;border-radius:2px;background:transparent;transition:background .15s}
+.nbtn.on .ndot{background:var(--hi)}
+.tc{padding:12px 16px 10px;background:var(--s1);border-bottom:1px solid var(--border)}
+.tc-row1{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.phase-lbl{font-size:11px;font-weight:700;letter-spacing:.5px}
+.deload-flag{font-size:9px;font-weight:700;color:var(--hot);background:rgba(200,48,24,.12);
+  padding:2px 7px;border-radius:10px;border:1px solid rgba(200,48,24,.3);letter-spacing:.8px}
+.wk-ctrl{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:600;font-family:var(--mono);color:var(--dim)}
+.wk-btn{background:var(--s3);border:1px solid var(--border);color:var(--text);width:26px;height:26px;
+  border-radius:7px;cursor:pointer;font-size:16px;display:flex;align-items:center;justify-content:center;line-height:1}
+.wk-btn:active{opacity:.6}
+.wk-lbl{min-width:60px;text-align:center}
+.dur-row{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.dur-lbl{font-size:10px;font-weight:700;letter-spacing:.8px;color:var(--dim);text-transform:uppercase;width:52px;flex-shrink:0}
+.dur-btns{display:flex;gap:5px;flex:1}
+.dbtn{flex:1;padding:5px 0;border-radius:8px;border:1px solid var(--border);background:var(--s2);
+  color:var(--dim);font-size:11px;font-weight:700;font-family:var(--mono);cursor:pointer;transition:all .15s}
+.dbtn.on{background:var(--acc);border-color:var(--acc);color:#000}
+.dur-tier{font-size:10px;font-weight:700;color:var(--acc);width:54px;text-align:right;flex-shrink:0}
+.dtabs{display:flex;gap:6px}
+.dtab{flex:1;background:var(--s2);border:1px solid var(--border);border-radius:10px;
+  padding:7px 4px 5px;cursor:pointer;display:flex;flex-direction:column;align-items:center;
+  gap:2px;transition:all .15s;position:relative;overflow:hidden}
+.dtab.on{background:var(--acc);border-color:var(--acc)}
+.dletter{font-size:18px;font-weight:900;font-family:var(--mono);color:var(--text);line-height:1}
+.dtab.on .dletter{color:#000}
+.dname{font-size:8px;font-weight:700;letter-spacing:.3px;text-transform:uppercase;color:var(--dim);line-height:1}
+.dtab.on .dname{color:rgba(0,0,0,.55)}
+.dprog{position:absolute;bottom:0;left:0;height:3px;background:var(--ok);transition:width .4s ease;border-radius:0 2px 0 0}
+.dtab.on .dprog{background:rgba(0,0,0,.25)}
+.sbar{padding:7px 16px;display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--border);background:var(--s1)}
+.sbar-muscles{font-size:11px;color:var(--dim);flex:1;font-weight:500}
+.sbar-track{width:80px;height:3px;background:var(--s3);border-radius:2px;overflow:hidden;flex-shrink:0}
+.sbar-fill{height:100%;background:var(--ok);border-radius:2px;transition:width .5s ease}
+.sbar-pct{font-size:12px;font-weight:700;font-family:var(--mono);color:var(--dim);min-width:34px;text-align:right}
+.sbar-pct.done{color:var(--ok)}
+.deload-banner{margin:10px 16px 0;padding:9px 13px;background:rgba(200,48,24,.1);
+  border:1px solid rgba(200,48,24,.25);border-radius:10px;font-size:12px;color:var(--hot);font-weight:600;line-height:1.5}
+.exlist{padding:10px 16px 16px;display:flex;flex-direction:column;gap:8px}
+.excard{background:var(--s2);border:1px solid var(--border);border-radius:13px;overflow:hidden;transition:border-color .2s}
+.excard.done{border-color:rgba(37,153,106,.35)}
+.excard.finisher{border-color:rgba(200,132,14,.25);background:rgba(200,132,14,.04)}
+.excard.locked{opacity:.28;pointer-events:none}
+.locked-hdr{font-size:10px;font-weight:700;letter-spacing:1px;color:var(--faint);text-transform:uppercase;padding:0 2px;margin:4px 0 5px}
+.exhdr{padding:11px 13px 7px;display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
+.exname{font-size:14px;font-weight:700;color:var(--text);line-height:1.25;flex:1}
+.exmeta{font-size:11px;font-family:var(--mono);color:var(--dim);margin-top:2px}
+.exbtns{display:flex;align-items:center;gap:5px;flex-shrink:0}
+.ibtn{background:var(--s3);border:none;color:var(--dim);width:29px;height:29px;border-radius:7px;cursor:pointer;font-size:13px;display:flex;align-items:center;justify-content:center}
+.ibtn:active{opacity:.6}
+.ctoggle{background:var(--s3);border:none;color:var(--dim);font-size:9px;font-weight:700;letter-spacing:.6px;padding:0 9px;height:29px;border-radius:7px;cursor:pointer;white-space:nowrap;font-family:var(--sans)}
+.ctoggle.open{color:var(--hi)}
+.lbadge{font-size:9px;font-weight:700;letter-spacing:.8px;color:var(--faint);background:var(--s3);padding:4px 9px;border-radius:20px;align-self:center}
+.setrow{padding:2px 13px 11px;display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.sbtn{width:38px;height:38px;border-radius:50%;border:2px solid var(--faint);background:transparent;color:var(--dim);
+  font-size:13px;font-weight:700;font-family:var(--mono);cursor:pointer;display:flex;align-items:center;justify-content:center;
+  transition:all .15s;user-select:none;-webkit-user-select:none}
+.sbtn.done{background:var(--acc);border-color:var(--acc);color:#000;box-shadow:0 0 10px rgba(200,132,14,.35)}
+.sbtn:active{transform:scale(.9)}
+.sfrac{margin-left:auto;font-size:12px;font-family:var(--mono);color:var(--dim);font-weight:600}
+.sfrac.full{color:var(--ok)}
+.cuespanel{border-top:1px solid var(--border);padding:11px 13px;display:flex;flex-direction:column;gap:8px}
+.cues-target{font-size:10px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;color:var(--acc)}
+.cues-text{font-size:13px;color:var(--text);line-height:1.65}
+.cues-notes{font-size:12px;color:var(--dim);font-style:italic;padding:7px 10px;background:var(--s3);border-radius:7px;line-height:1.5}
+.cues-golf{font-size:12px;color:var(--ok);padding:7px 10px;background:rgba(37,153,106,.08);border-radius:7px;border-left:3px solid var(--ok);line-height:1.5}
+.toverlay{position:fixed;inset:0;z-index:300;background:rgba(0,0,0,.82);display:flex;align-items:flex-end;
+  justify-content:center;backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}
+.tsheet{background:var(--s1);border-top:1px solid var(--border);border-radius:22px 22px 0 0;
+  padding:16px 24px 24px;width:100%;max-width:440px}
+.thandle{width:36px;height:4px;background:var(--faint);border-radius:2px;margin:0 auto 18px}
+.tmoderow{display:flex;background:var(--s3);border-radius:9px;padding:3px;margin-bottom:18px}
+.tmbtn{flex:1;padding:7px;border-radius:7px;border:none;background:transparent;color:var(--dim);font-size:11px;font-weight:700;letter-spacing:.5px;cursor:pointer;font-family:var(--sans);transition:all .15s}
+.tmbtn.on{background:var(--s2);color:var(--text)}
+.presets{display:flex;gap:8px;margin-bottom:20px;justify-content:center}
+.pbtn{flex:1;padding:8px 0;border-radius:9px;border:1px solid var(--border);background:var(--s2);color:var(--dim);
+  font-size:13px;font-weight:700;font-family:var(--mono);cursor:pointer;max-width:74px;transition:all .15s}
+.pbtn.on{border-color:var(--acc);color:var(--hi);background:rgba(200,132,14,.08)}
+.ringarea{display:flex;align-items:center;justify-content:center;position:relative;margin-bottom:20px}
+.ringinner{position:absolute;display:flex;flex-direction:column;align-items:center;justify-content:center;pointer-events:none}
+.tdigits{font-size:46px;font-weight:700;font-family:var(--mono);color:var(--text);line-height:1;letter-spacing:-2px}
+.tdigits.warn{color:var(--hot)} .tdigits.good{color:var(--ok)}
+.tstatus{font-size:10px;font-weight:700;letter-spacing:1px;color:var(--dim);margin-top:5px}
+.tctrlrow{display:flex;gap:10px;justify-content:center}
+.tc-btn{padding:11px 22px;border-radius:11px;border:none;font-size:13px;font-weight:700;letter-spacing:.5px;cursor:pointer;font-family:var(--sans);min-width:80px;transition:opacity .15s}
+.tc-btn:active{opacity:.7}
+.tc-start{background:var(--acc);color:#000} .tc-pause{background:var(--s3);color:var(--text);border:1px solid var(--border)} .tc-reset{background:var(--s2);color:var(--dim);border:1px solid var(--border)}
+.tc-close{display:block;width:100%;margin-top:14px;padding:10px;background:transparent;border:none;color:var(--dim);font-size:12px;font-weight:700;letter-spacing:.5px;cursor:pointer;font-family:var(--sans)}
+.swdisp{text-align:center;font-size:52px;font-weight:700;font-family:var(--mono);letter-spacing:-2px;padding:18px;background:var(--s2);border-radius:14px;margin-bottom:20px;color:var(--text);transition:color .2s}
+.swdisp.run{color:var(--hi)} .swcs{font-size:30px;color:var(--dim)}
+.tabcontent{padding:16px}
+.slabel{font-size:10px;font-weight:700;letter-spacing:1.2px;text-transform:uppercase;color:var(--dim);margin-bottom:10px}
+.ocard{background:var(--s2);border:1px solid var(--border);border-radius:14px;padding:16px;margin-bottom:16px}
+.opct{font-size:48px;font-weight:900;font-family:var(--mono);color:var(--hi);line-height:1;letter-spacing:-2px}
+.osub{font-size:11px;color:var(--dim);margin-top:4px;margin-bottom:10px}
+.ptk{height:5px;background:var(--s3);border-radius:3px;overflow:hidden}
+.pfill{height:100%;background:linear-gradient(90deg,var(--acc),var(--hi));border-radius:3px;transition:width .5s ease}
+.sgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:16px}
+.scard{background:var(--s2);border:1px solid var(--border);border-radius:11px;padding:13px}
+.scard-lbl{font-size:10px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;color:var(--dim);margin-bottom:4px}
+.scard-val{font-size:26px;font-weight:900;font-family:var(--mono);line-height:1}
+.scard-sub{font-size:11px;color:var(--dim);margin-top:3px}
+.scard .ptk{margin-top:8px} .scard .pfill{background:var(--ok)}
+.bblock{background:var(--s2);border:1px solid var(--border);border-radius:11px;padding:12px 13px;margin-bottom:16px}
+.bitem{font-size:12px;color:var(--dim);display:flex;gap:8px;margin-bottom:6px;line-height:1.5}
+.bitem:last-child{margin-bottom:0} .bdot{color:var(--acc);flex-shrink:0}
+.clbtn{width:100%;padding:12px;border-radius:11px;border:1px solid rgba(200,48,24,.3);background:rgba(200,48,24,.07);
+  color:var(--hot);font-size:13px;font-weight:700;letter-spacing:.5px;cursor:pointer;font-family:var(--sans);margin-bottom:8px}
+.pblock{background:var(--s2);border:1px solid var(--border);border-radius:13px;margin-bottom:10px;overflow:hidden}
+.pblock-hdr{padding:13px 15px;display:flex;align-items:flex-start;justify-content:space-between;cursor:pointer;gap:10px}
+.pblock-name{font-size:14px;font-weight:700;margin-bottom:2px}
+.pblock-wks{font-size:11px;font-family:var(--mono);color:var(--dim)}
+.rpebadge{font-size:11px;font-weight:700;font-family:var(--mono);padding:3px 9px;background:var(--s3);border-radius:6px;color:var(--dim);flex-shrink:0;white-space:nowrap}
+.chev{font-size:11px;color:var(--dim);flex-shrink:0;transition:transform .2s;margin-top:3px}
+.chev.open{transform:rotate(180deg)}
+.pblock-body{border-top:1px solid var(--border);padding:11px 15px}
+.pdeload{margin-top:10px;padding:8px 11px;background:rgba(200,48,24,.08);border-radius:8px;font-size:12px;color:var(--hot);font-weight:600}
+.etable{border-radius:11px;overflow:hidden;border:1px solid var(--border);margin-bottom:16px}
+.erow{display:grid;grid-template-columns:62px 1fr;gap:10px;padding:10px 13px;border-bottom:1px solid var(--border);align-items:flex-start}
+.erow:last-child{border-bottom:none}
+.ebell{font-size:13px;font-weight:700;font-family:var(--mono);color:var(--hi)}
+.erole{font-size:12px;font-weight:600;color:var(--text);margin-bottom:2px}
+.emoves{font-size:11px;color:var(--dim);line-height:1.4}
+.dovcard{background:var(--s2);border:1px solid var(--border);border-radius:11px;padding:12px 14px;margin-bottom:8px;display:flex;align-items:center;justify-content:space-between}
+.dov-lbl{font-size:14px;font-weight:700;margin-bottom:2px}
+.dov-msc{font-size:11px;color:var(--dim)}
+.dov-cnt{font-size:11px;font-weight:700;font-family:var(--mono);color:var(--dim)}
+.wucard{background:var(--s2);border:1px solid var(--border);border-radius:13px;overflow:hidden;margin-bottom:16px}
+.wurow{display:grid;grid-template-columns:26px 1fr auto;gap:11px;padding:11px 13px;border-bottom:1px solid var(--border);align-items:center}
+.wurow:last-child{border-bottom:none}
+.wunum{width:24px;height:24px;background:var(--s3);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;font-family:var(--mono);color:var(--dim);flex-shrink:0}
+.wuname{font-size:13px;font-weight:600;color:var(--text)}
+.wupurp{font-size:11px;color:var(--dim);margin-top:1px}
+.wudur{font-size:11px;font-weight:700;font-family:var(--mono);color:var(--acc);white-space:nowrap;text-align:right}
+.nutgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:16px}
+.nutcard{background:var(--s2);border:1px solid var(--border);border-radius:11px;padding:13px}
+.nutval{font-size:20px;font-weight:900;font-family:var(--mono);color:var(--hi);line-height:1;margin-bottom:4px}
+.nutlbl{font-size:11px;color:var(--dim);line-height:1.4}
+.princard{background:var(--s2);border:1px solid var(--border);border-radius:13px;margin-bottom:10px;overflow:hidden}
+.prinhdr{padding:14px 16px;cursor:pointer;display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+.prinnum{font-size:10px;font-weight:700;font-family:var(--mono);color:var(--acc);letter-spacing:.8px}
+.prinname{font-size:15px;font-weight:700;margin-bottom:3px}
+.prinsumm{font-size:12px;color:var(--dim);line-height:1.5}
+.prindetail{border-top:1px solid var(--border);padding:12px 16px;font-size:13px;color:var(--text);line-height:1.7}
+
   </style>
 </head>
 <body>
   <div id="root"></div>
-
   <script src="https://unpkg.com/react@18/umd/react.production.min.js" crossorigin></script>
   <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js" crossorigin></script>
   <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
-
   <script type="text/babel" data-presets="react">
-const { useState, useEffect, useRef, useCallback } = React;
+const { useState, useEffect, useRef } = React;
 
 
-// ─── DESIGN TOKENS ─────────────────────────────────────────────────
-const C = {
-  bg:        "#0F1410", surface:   "#161D18", surfaceAlt:"#1C2620",
-  border:    "#2A3830", green:     "#3D9B6A", gold:      "#D4A843",
-  purple:    "#9B6BD4", purpleDim: "rgba(155,107,212,0.12)",
-  blue:      "#5B9BD4",
-  text:      "#E8EDE9", textSub:   "#8FA896", textMuted: "#556A5E",
-  red:       "#E05555",
-};
-const PC = ["#3D9B6A","#5B9BD4","#D4A843"];
-const PG = ["rgba(61,155,106,0.18)","rgba(91,155,212,0.18)","rgba(212,168,67,0.18)"];
+// ── DATA ──────────────────────────────────────────────────────
 
-// ─── DURATION CONFIG ────────────────────────────────────────────────
-// Each tier defines what segments are active and how many exercises per block
-const DURATION_TIERS = [
-  {
-    mins: 5,
-    label: "Express",
-    desc: "2 key movements — warm-up cue + one ballistic + one carry",
-    segments: { mobility: false, main: true, arm: false },
-    mainCount: 2,   // exercises from main block
-    armCount: 0,
-    mobilityCount: 0,
-    timerColor: C.red,
-    badge: "⚡",
-  },
-  {
-    mins: 10,
-    label: "Quick",
-    desc: "4 primary movements, no finisher",
-    segments: { mobility: false, main: true, arm: false },
-    mainCount: 4,
-    armCount: 0,
-    mobilityCount: 0,
-    timerColor: C.gold,
-    badge: "🔥",
-  },
-  {
-    mins: 15,
-    label: "Standard",
-    desc: "Full main block — 5–6 movements",
-    segments: { mobility: false, main: true, arm: false },
-    mainCount: 6,
-    armCount: 0,
-    mobilityCount: 0,
-    timerColor: C.green,
-    badge: "✓",
-  },
-  {
-    mins: 20,
-    label: "Extended",
-    desc: "Full main block + short arm finisher",
-    segments: { mobility: false, main: true, arm: true },
-    mainCount: 6,
-    armCount: 2,
-    mobilityCount: 0,
-    timerColor: C.green,
-    badge: "💪",
-  },
-  {
-    mins: 25,
-    label: "Full",
-    desc: "Full main block + full arm finisher",
-    segments: { mobility: false, main: true, arm: true },
-    mainCount: 6,
-    armCount: 99, // all
-    mobilityCount: 0,
-    timerColor: C.blue,
-    badge: "🏌️",
-  },
-  {
-    mins: 30,
-    label: "Complete",
-    desc: "Mobility warm-up + full main block + full arm finisher",
-    segments: { mobility: true, main: true, arm: true },
-    mainCount: 99,
-    armCount: 99,
-    mobilityCount: 99,
-    timerColor: C.purple,
-    badge: "🏆",
-  },
-];
-
-// ─── CUES ───────────────────────────────────────────────────────────
-const CUES = {
-  "KB Deadlift":{ cue:"Hip hinge, not squat. Lats engaged ('protect your armpits'). Drive the floor away on ascent. Bell stays close to shins. Spine neutral throughout.", golf:"Mirrors the hip-hinge motor pattern of the address position and the posterior chain demand at impact." },
-  "KB Goblet Squat":{ cue:"Bell held vertically at sternum. Elbows track inside knees. Heels stay down. Upright torso — thoracic extension cue.", golf:"Develops knee flexion and hip mobility requisite for an athletic stance." },
-  "KB Two-Hand Swing":{ cue:"Hike the bell back aggressively. Hip snap is violent — both glutes fire simultaneously. Bell floats to shoulder height by inertia only. Plank at top.", golf:"Trains hip extension RFD — the primary driver of clubhead speed." },
-  "KB Halo":{ cue:"Bell held by horns. Circle slowly around head. Thoracic spine stays neutral. Reverse direction each set.", golf:"Warms glenohumeral and scapulothoracic joints. Prepares rotational arc of overhead path." },
-  "KB Suitcase Carry":{ cue:"Bell in one hand. Walk with zero lateral trunk flexion. Shoulder packed down. Eyes forward.", golf:"Directly trains the anti-lateral-flexion stiffness of the lead side at impact (P7)." },
-  "Dead Bug":{ cue:"Lumbar spine flat on floor throughout. Exhale fully as opposite arm/leg lower. Do NOT let low back arch off the floor.", golf:"Establishes intra-abdominal pressure patterning — core stiffness that transfers power up the chain." },
-  "KB Single-Leg RDL":{ cue:"Hinge at standing hip. Pelvis stays level. Bell tracks straight down. Slight knee bend on stance leg.", golf:"Trains the hip-hinge on the lead leg — mirrors weight-shift and pivot mechanics at P7–P8." },
-  "KB Single-Arm Swing":{ cue:"Identical hip mechanics to two-hand swing. Non-working arm mirrors the arc of the working arm.", golf:"Unilateral ballistic hip drive — reinforces asymmetric power production of the downswing." },
-  "KB Clean (technique)":{ cue:"Bell travels in a tight arc. Forearm rotates around the bell. Rack: forearm vertical, bell rests on forearm not wrist.", golf:"Trains explosive hip initiation — the proximal-to-distal sequencing of the downswing." },
-  "KB Bottoms-Up Press":{ cue:"Bell inverted, balanced. Grip hard. Press in scapular plane. Full lockout with lat engaged.", golf:"Develops rotator cuff co-contraction and wrist/forearm control relevant to club face management." },
-  "KB Farmer Carry":{ cue:"Scapulae depressed and retracted. Chin up. Walk with purpose. Grip endurance and postural strength.", golf:"Grip endurance for a full round. Postural training for late-round maintenance of address position." },
-  "Thoracic Rotation w/ KB":{ cue:"Seated, hands on bell. Rotate from mid-back — not from lumbar. Feel ribs rotating, not hips.", golf:"Isolated thoracic rotation — the primary rotary segment of the backswing and follow-through." },
-  "Turkish Get-Up":{ cue:"7 positions: roll to elbow → hand → hip bridge → half-kneeling → stand. Overhead arm locked throughout. Eyes on the bell.", golf:"Single best exercise for shoulder health, thoracic extension, and integrated hip mobility." },
-  "KB Windmill":{ cue:"Bell overhead. Trail foot turned out 45°. Hinge toward trail foot. Thorax rotates to face ceiling at bottom.", golf:"Trains lead-hip mobility and thoracic rotation — mirrors the P8–P9 follow-through position." },
-  "KB Goblet Squat + Rotation":{ cue:"Standard goblet squat. At bottom, rotate bell toward each knee while maintaining depth.", golf:"Combined hip and thoracic mobility in a loaded position." },
-  "KB Deadlift — Heavy":{ cue:"Same mechanics as Phase I — heavier load demands more lat engagement. 3-sec eccentric. No bouncing.", golf:"Progressive posterior chain overload for increased ground force production." },
-  "KB Two-Hand Swing — Power":{ cue:"Maximal intent on every rep. Visualize 'throwing the floor away' on the hip snap.", golf:"Peak posterior chain RFD — directly correlates with driver clubhead speed." },
-  "KB Clean + Press":{ cue:"One fluid sequence: clean to rack, brief pause, then press to lockout. No forward lean. Lat stays engaged.", golf:"Combined explosive hip drive + overhead stability — trains the power-to-control transition." },
-  "KB Windmill + Pause":{ cue:"At end range, pause 2 full seconds. Actively improve thoracic rotation during the pause. Exhale into the stretch.", golf:"Loaded end-range mobility — improves the follow-through position under tension." },
-  "KB Swing 10/10 Ladder":{ cue:"10 right + 10 left continuously. Maintain max hip snap through accumulated fatigue.", golf:"Power endurance — the ability to produce high-force hip extension through a full round." },
-  "Pallof-Position KB Hold":{ cue:"Half-kneeling. Bell at chest. Resist any rotation toward the bell-side. Breathe normally.", golf:"Anti-rotation stiffness — resisting premature rotation during the backswing." },
-  "KB Single-Leg RDL — Loaded":{ cue:"Progressive load at 35 lb. Pelvis level is non-negotiable. Any hip hike = reduce load.", golf:"Posterior chain unilateral strength — supports weight-transfer mechanics." },
-  "Rotational KB Clean":{ cue:"Initiate with slight thoracic pre-rotation toward the trail hip. As bell drives to rack, thorax rotates to neutral.", golf:"Directly trains the diagonal force pattern of the downswing." },
-  "KB Goblet Squat — Tempo":{ cue:"3-second descent. 1-second pause at bottom. Explosive concentric drive.", golf:"Develops hip and ankle mobility — foundation for a stable base of support." },
-  "KB Snatch (intro)":{ cue:"Progression: clean+press → high pull → snatch. Punch through the bell at the top. Arm is a guide.", golf:"Full proximal-to-distal power chain — most complete analogue to the kinetic sequence of the downswing." },
-  "KB Two-Hand Swing — Max Intent":{ cue:"Every rep at absolute maximum hip drive intent. Accelerate the bell through the swing plane.", golf:"Peak RFD expression — the final stimulus before the benchmark test." },
-  "KB Clean + Press Complex":{ cue:"No pause between clean and press — continuous sequence. Heaviest load where sequence quality is maintained.", golf:"Trains the power-to-stability transition under maximal load." },
-  "KB Rotational Clean — Speed":{ cue:"Same diagonal initiation as Phase II but at maximal velocity. Thorax leads the clean.", golf:"Maximal velocity rotational power — closest analogue to the downswing transition." },
-  "KB Snatch":{ cue:"Speed is the goal. Hip drive is everything — the arm guides to lockout. No muscling overhead.", golf:"Peak proximal-to-distal power at velocity — most demanding and most transferable movement." },
-  "KB Windmill — Heavy":{ cue:"Heaviest load the thoracic position can support. Quality of rotation > load.", golf:"Loaded thoracic mobility at end range — the follow-through position under maximal challenge." },
-  "KB Single-Leg RDL + Row":{ cue:"Hinge on stance leg. At bottom, ipsilateral row — elbow drives back. Return to standing before next rep.", golf:"Posterior chain hip control with scapular retraction — stabilization of lead side through impact." },
-  "KB Complex: Swing → Clean → Press":{ cue:"Three movements, no rest within. Swing → clean at the top → press from rack. Rest only between sets.", golf:"Most comprehensive kinetic chain drill — ground-up hip drive to overhead stability." },
-  "KB Suitcase Carry + Lunge":{ cue:"Carry 20 yards, then 6 split-stance lunges without setting the bell down.", golf:"Lead-side stability under conditions closest to the fatigue of a full round." },
-  "KB Curl (bilateral)":{ cue:"Elbows fixed. Supinate wrist as you curl. Squeeze at top. 3-second eccentric descent.", golf:"Biceps mass and brachialis development — arm size and grip integrity." },
-  "KB Crush Grip Curl":{ cue:"Hold bell vertically by the horns. Crush throughout full ROM. Brachialis and brachioradialis primary.", golf:"Grip-intensive loading develops forearm and upper arm — reinforces club control adaptations." },
-  "KB Floor Tricep Extension":{ cue:"Lie supine. Bell over chest. Lower toward forehead — elbows narrow. Press to lockout.", golf:"Triceps long head — full stretch at bottom for maximal hypertrophic stimulus." },
-  "KB Single-Arm Curl":{ cue:"No trunk rotation or shoulder elevation. Pause 1 second at top. 3-sec eccentric.", golf:"Unilateral biceps development — addresses asymmetries between lead and trail arm." },
-  "KB Hammer Curl (bilateral)":{ cue:"Neutral grip (palms facing each other) throughout. Do NOT supinate. Brachioradialis primary.", golf:"Brachioradialis and brachialis development — upper arm size from the lateral view." },
-  "KB Overhead Tricep Extension":{ cue:"Bell by horns overhead. Lower behind head — elbows stay narrow. Full stretch at bottom. Press to lockout.", golf:"Triceps long head stretch-loaded — most effective position for hypertrophic stimulus." },
-  "KB Zottman Curl":{ cue:"Curl supinated. At top, rotate to pronated. Lower pronated — 3-4 sec eccentric. Rotate back at bottom.", golf:"Trains both concentric and eccentric phases under different grip orientations." },
-  "KB Tricep Kickback":{ cue:"Hinge at hip, upper arm parallel to floor. Only forearm moves. Squeeze hard at lockout.", golf:"Lateral and medial triceps head development." },
-  "KB Waiter Curl":{ cue:"Hold bell by the base. Elbow high, forearm vertical. Brachialis is heavily isolated.", golf:"Brachialis — the 'thickness' muscle that pushes the biceps up for overall arm size." },
-  "KB Farmer Hold (timed)":{ cue:"Max grip. Forearms engaged. Do not allow grip to relax. Note if one side fatigues faster.", golf:"Forearm hypertrophy and grip endurance — club face control through 18 holes." },
+const PI = {
+  1:{label:"Phase I",  name:"Mechanical Tension",  weeks:"Weeks 1–4",  rpe:"6–8",  ecc:"3-sec eccentrics",col:"#C8840E",
+     bullets:["Establish the skill of tension — feel the target muscle, not just the movement","Full ROM on every rep — especially the stretched position","3-second eccentrics on all pressing, rowing, and isolation movements","Last set of each exercise at RPE 7–8 — approximately 3 reps from failure"],
+     deload:"Week 4 — reduce sets 40%, load maintained"},
+  2:{label:"Phase II", name:"Volume Accumulation", weeks:"Weeks 5–8",  rpe:"7–9",  ecc:"3-sec eccentrics",col:"#D4900A",
+     bullets:["Add 1 set to each primary movement from Phase I","Double floor press increases to 5×10 — chest volume peak","Push press introduced at 40 lb for power emphasis on Day A","Last 2 working sets at RPE 8–9"],
+     deload:"Week 8 — volume -40%, load maintained. Film swings and rows to audit technique"},
+  3:{label:"Phase III",name:"Intensification",     weeks:"Weeks 9–12", rpe:"8–10", ecc:"4-sec eccentrics",col:"#C83018",
+     bullets:["Mechanical drop sets on press, row, and curl movements","Last set of every primary movement within 1–2 reps of true failure","4-second eccentrics replace 3-second on all primary movements","Week 12 benchmark: max swings 2 min, heaviest double press 5 reps, max carry distance"],
+     deload:"Week 12 — benchmark week and final deload. Record all metrics"},
 };
 
-// ─── PROGRAM DATA ───────────────────────────────────────────────────
-// Priority: 1 = always include (core movement), 2 = include if time allows, 3 = bonus
-const armFinishers = {
-  p1:{
-    label:"Arm Finisher — Phase I",
-    note:"Foundational isolation. 3-sec eccentric on all curls and extensions.",
-    A:[
-      {name:"KB Curl (bilateral)",sets:"3 × 12",numSets:3,load:"25 lb — supinate at top; 3-sec eccentric",rest:"60",target:"Biceps brachii, brachialis",priority:1},
-      {name:"KB Crush Grip Curl",sets:"3 × 10",numSets:3,load:"25 lb by horns — max grip tension",rest:"60",target:"Brachialis, brachioradialis",priority:2},
-      {name:"KB Floor Tricep Extension",sets:"3 × 12",numSets:3,load:"25 lb — elbows inward; lower to forehead",rest:"60",target:"Triceps long head",priority:1},
-    ],
-    B:[
-      {name:"KB Single-Arm Curl",sets:"3 × 10/side",numSets:3,load:"25 lb — no trunk swing; 1-sec pause at top",rest:"60",target:"Biceps brachii (unilateral)",priority:1},
-      {name:"KB Hammer Curl (bilateral)",sets:"3 × 12",numSets:3,load:"25 lb — neutral grip",rest:"60",target:"Brachioradialis, brachialis",priority:2},
-      {name:"KB Overhead Tricep Extension",sets:"3 × 10",numSets:3,load:"25 lb by horns — elbows narrow; full stretch",rest:"60",target:"Triceps long head",priority:1},
-    ],
-    C:[
-      {name:"KB Zottman Curl",sets:"3 × 10",numSets:3,load:"25 lb — curl supinated, lower pronated",rest:"60",target:"Biceps, brachialis, brachioradialis",priority:1},
-      {name:"KB Crush Grip Curl",sets:"3 × 12",numSets:3,load:"25 lb by horns — slow eccentric",rest:"60",target:"Brachialis, forearm flexors",priority:2},
-      {name:"KB Tricep Kickback",sets:"3 × 12/side",numSets:3,load:"25 lb — hinge at hip; elbow high",rest:"60",target:"Triceps lateral + medial head",priority:1},
-    ],
-  },
-  p2:{
-    label:"Arm Finisher — Phase II",
-    note:"TUT priority. 4-sec eccentric on all curls. Supersets back-to-back.",
-    A:[
-      {name:"KB Curl (bilateral)",sets:"3 × 10+10 superset",numSets:3,load:"25 lb — curl then hammer; 4-sec eccentric both",rest:"90",target:"Biceps, brachialis, brachioradialis",priority:1},
-      {name:"KB Overhead Tricep Extension",sets:"4 × 10",numSets:4,load:"25 lb — full overhead stretch; elbows narrow",rest:"75",target:"Triceps long head",priority:1},
-    ],
-    B:[
-      {name:"KB Single-Arm Curl",sets:"3 × 12",numSets:3,load:"25 lb — feet elevated; maximizes stretch at bottom",rest:"75",target:"Biceps brachii long head",priority:1},
-      {name:"KB Floor Tricep Extension",sets:"3 × 8+10 superset",numSets:3,load:"25 lb — extension then kickback; no rest within",rest:"90",target:"Triceps long + lateral heads",priority:1},
-    ],
-    C:[
-      {name:"KB Waiter Curl",sets:"3 × 12",numSets:3,load:"25 lb held by base — elbow high, forearm vertical",rest:"75",target:"Brachialis (primary)",priority:1},
-      {name:"KB Overhead Tricep Extension",sets:"4 × 10",numSets:4,load:"25 lb by horns — press overhead, lower behind head",rest:"75",target:"Triceps long head + forearm extensors",priority:1},
-      {name:"KB Farmer Hold (timed)",sets:"3 × 45 sec",numSets:3,load:"25 lb each hand — max grip",rest:"60",target:"Forearm flexors, grip size",priority:2},
-    ],
-  },
-  p3:{
-    label:"Arm Finisher — Phase III",
-    note:"Density supersets. No rest within rounds — rest only between.",
-    A:[
-      {name:"KB Crush Grip Curl",sets:"3 density rounds",numSets:3,load:"25 lb — 10 curls + 10 hammer + 30-sec BU hold; 90 sec between",rest:"90",target:"Biceps, brachialis, brachioradialis, forearms",priority:1},
-      {name:"KB Floor Tricep Extension",sets:"3 density rounds",numSets:3,load:"25 lb — 10 ext + 10 kickbacks/side + 20-sec lockout hold",rest:"90",target:"All three triceps heads",priority:1},
-    ],
-    B:[
-      {name:"KB Overhead Tricep Extension",sets:"3 × drop set",numSets:3,load:"25 lb to failure → narrow grip → partial reps; 2 min rest",rest:"120",target:"Triceps long head mechanical drop set",priority:1},
-      {name:"KB Zottman Curl",sets:"3 × 10+8 superset",numSets:3,load:"25 lb — incline first then Zottman; 90 sec between",rest:"90",target:"Biceps full ROM + eccentric overload",priority:1},
-    ],
-    C:[
-      {name:"KB Curl (bilateral)",sets:"3 finisher circuits",numSets:3,load:"25 lb: 12 curls + 10 hammer + 10 OH ext + 30-sec farmer hold → 90 sec rest",rest:"90",target:"Full arm",priority:1},
-    ],
-  },
+const WU = [
+  {name:"Arm Circles",          dur:"30 sec / direction",purp:"Shoulder mobility and synovial fluid"},
+  {name:"Hip Circles",          dur:"10 each direction", purp:"Hip joint prep for swings"},
+  {name:"Cat-Cow",              dur:"5 slow reps",       purp:"Lumbar mobility and bracing prep"},
+  {name:"Dead Bug",             dur:"5 each side",       purp:"Anti-extension core activation"},
+  {name:"Hip Hinge (no load)",  dur:"10 reps",           purp:"Pattern rehearsal before loading"},
+  {name:"Shoulder Rotations",   dur:"10 each direction", purp:"Rotator cuff prep for pressing days"},
+  {name:"Goblet Squat (light)", dur:"5 reps",            purp:"Hip and thoracic mobility opening"},
+];
+
+const GALPIN = [
+  {name:"Mechanical Tension",        summ:"The primary driver of hypertrophy — not pump, burn, or soreness.",
+   det:"A muscle must be loaded under stretch and required to produce force. Full ROM under load is non-negotiable. Every exercise is selected for its capacity to produce tension in the target muscle."},
+  {name:"Proximity to Failure",      summ:"The last 2–3 reps of a challenging set produce the majority of the hypertrophic signal.",
+   det:"Stopping at a predetermined rep count when you have 6+ reps left is largely wasted time. Phase III targets RPE 9–10 on primary sets."},
+  {name:"Skill of Tension",          summ:"The target muscle must be the limiting factor — not grip, breathing, or momentum.",
+   det:"This is a learnable skill. On every rep: ask if you are feeling the target muscle. If not, reduce load and slow down."},
+  {name:"Progressive Overload",      summ:"Every session needs a measurable improvement vector.",
+   det:"More load, more reps, or more sets — one variable at a time. Without this the stimulus is maintenance, not growth."},
+  {name:"Loaded Stretch",            summ:"Muscles grow most in the stretched position under load.",
+   det:"The bottom of a row, the bottom of a curl, the bottom of a press — do not rush through these positions. Pause at the stretch."},
+  {name:"Recovery Is the Adaptation",summ:"Training is the stimulus. Sleep and protein are where the adaptation occurs.",
+   det:"7–9 hours and 0.7–1g protein/lb bodyweight are not optional. Deload weeks (4, 8, 12) are non-negotiable."},
+];
+
+const EQUIP = [
+  {bell:"15 lb",   role:"Isolation / light finisher", moves:"Lateral raises, light curls, rear delt, tricep finishers"},
+  {bell:"25 lb",   role:"Upper body press & pull",    moves:"Floor press, rows, OH press, arm work — primary upper body bell"},
+  {bell:"2×25 lb", role:"Double KB compounds",        moves:"Double floor press (50 lb combined), double rows, double clean"},
+  {bell:"40 lb",   role:"Primary — lower + power",    moves:"Swings, deadlifts, RDLs, carries, single-arm press"},
+];
+
+const DAYS = {
+  A:{label:"Push",muscles:"Chest · Anterior Delt · Triceps",exercises:[
+    {id:"a-sw",name:"Two-Hand Swing",        pri:1,seg:"main",    target:"Posterior chain · CNS activation",
+     cues:"Hip hinge — not a squat. Load the hamstrings at the bottom. Snap hips to vertical. Bell floats to shoulder height on momentum alone. Every rep identical intent.",
+     golf:"Hip snap directly translates to driver power and sequence timing.",
+     p:{1:{s:4,r:"15",     l:"40 lb",      n:"CNS activation before pressing. Controlled, feel the hip hinge."},
+        2:{s:4,r:"20",     l:"40 lb",      n:"Pre-activation. Posterior chain primed for pressing output."},
+        3:{s:4,r:"20",     l:"40 lb",      n:"Max intent every rep. This is the power primer."}}},
+    {id:"a-fp",name:"Double KB Floor Press", pri:1,seg:"main",    target:"Pec major · Anterior delt · Triceps",
+     cues:"3-sec eccentric (Phase I–II), 4-sec (Phase III). Pause at bottom — elbows briefly contact floor, do not bounce. Press to full extension. Feel the pec, not the shoulder.",
+     golf:null,
+     p:{1:{s:4,r:"10",     l:"2×25 lb",   n:"Learn the pattern. 3-sec down, pause, press."},
+        2:{s:5,r:"10",     l:"2×25 lb",   n:"5 sets is meaningful chest volume — this is the peak."},
+        3:{s:4,r:"8",      l:"2×25 lb",   n:"Drop set: work to near-failure → set bells aside, continue push-ups to failure."}}},
+    {id:"a-pr",name:"Single-Arm KB Press",   pri:1,seg:"main",    target:"Anterior delt · Triceps · Upper trap",
+     cues:"Bell racked clean. Press vertically — not forward. Core braced throughout. Full lockout at top. 3-sec eccentric. Anti-rotation: resist torso twist.",
+     golf:"Overhead stability builds shoulder resilience for follow-through.",
+     p:{1:{s:4,r:"8/side", l:"40 lb",     n:"Already above original prescription. RPE 7 — own each rep."},
+        2:{s:4,r:"10/side",l:"40 lb",     n:"Volume increase — 2 extra reps per side per set."},
+        3:{s:4,r:"AMRAP+", l:"40→25 lb",  n:"Drop set: 40 lb to near-failure → switch 25 lb, continue without rest."}}},
+    {id:"a-lr",name:"Lateral Raise",         pri:2,seg:"main",    target:"Medial delt",
+     cues:"Slight forward lean. Lead with the elbow, not the hand. 3-sec eccentric — do not drop. Stop at shoulder height. Thumb slightly down at top for more medial delt recruitment.",
+     golf:"Medial delt size supports backswing width and shoulder resilience.",
+     p:{1:{s:3,r:"15",     l:"15 lb",     n:"Isolation work. Tempo is everything — slow down."},
+        2:{s:4,r:"15",     l:"15 lb",     n:"Add 1 set. Full stretch at bottom each rep."},
+        3:{s:4,r:"15",     l:"15 lb",     n:"Last set to failure. 4-sec eccentric."}}},
+    {id:"a-pp",name:"KB Push Press",         pri:2,seg:"main",    target:"Deltoid · Triceps · Leg drive",
+     cues:"Shallow dip — ankles, knees, hips. Drive through legs explosively. Receive overhead with locked arm. Controlled eccentric return to rack.",
+     golf:null,
+     p:{1:{s:0,r:"—",      l:"40 lb",     n:"Not prescribed in Phase I."},
+        2:{s:3,r:"5",      l:"40 lb",     n:"Introduced Phase II. Power emphasis — full leg drive."},
+        3:{s:4,r:"5",      l:"40 lb",     n:"Max power intent. Full hip drive on every rep."}}},
+    {id:"a-ld",name:"50-Rep Arm Ladder",     pri:3,seg:"finisher",target:"Biceps · Brachioradialis · Triceps long head",
+     cues:"3 rounds, no rest within round. Curl 10 → Hammer Curl 10 → Zottman 10 → Crush Grip 10 → OH Tricep Ext 10. 90 sec between rounds. 3-sec eccentric every rep. Total 150 reps.",
+     golf:null,
+     p:{1:{s:3,r:"50",     l:"25 / 15 lb",n:"3 rounds of the 5-exercise ladder. 150 total reps."},
+        2:{s:3,r:"50",     l:"25 / 15 lb",n:"Demand better form. Slower eccentrics."},
+        3:{s:3,r:"50",     l:"25 / 15 lb",n:"Round 3 OH extensions should be genuinely difficult to finish."}}},
+  ]},
+  B:{label:"Lower",muscles:"Glutes · Hamstrings · Quads",exercises:[
+    {id:"b-s2",name:"Two-Hand Swing",         pri:1,seg:"main",target:"Glutes · Hamstrings · Core",
+     cues:"This is the main event on lower day — not a warm-up. Full glute squeeze at top. Pack the lats on the backswing. Exhale sharply on the hip snap.",
+     golf:"Peak posterior chain endurance. Direct hip power transfer to the drive.",
+     p:{1:{s:5,r:"20",     l:"40 lb",     n:"100 hip snaps. Own every rep — no grinding."},
+        2:{s:6,r:"20",     l:"40 lb",     n:"120 reps per session. Volume peak begins."},
+        3:{s:6,r:"20",     l:"40 lb",     n:"120 reps at max intent. Every set competition quality."}}},
+    {id:"b-s1",name:"Single-Arm Swing",       pri:1,seg:"main",target:"Glutes · Anti-rotation core",
+     cues:"Same hip hinge as two-hand. Resist trunk rotation with the core — that anti-rotation demand IS the stimulus. Switch hands at top. Shoulders square throughout.",
+     golf:"Anti-rotation demand mirrors the rotational resistance needed in the golf swing.",
+     p:{1:{s:4,r:"15/side",l:"40 lb",     n:"Per side. Core anti-rotation is the point."},
+        2:{s:4,r:"15/side",l:"40 lb",     n:"Volume maintained. Focus shifts to max intent."},
+        3:{s:4,r:"15/side",l:"40 lb",     n:"Explosive. Anti-rotation demand increases at speed."}}},
+    {id:"b-rd",name:"KB Romanian Deadlift",   pri:2,seg:"main",target:"Hamstrings · Glutes (loaded stretch)",
+     cues:"Hip hinge — soft knee bend. Feel the hamstring load at the bottom. Push the floor away on the way up. Bells track close to legs. 3-sec down, pause at stretch, drive up.",
+     golf:"Posterior chain strength for hip extension throughout the swing.",
+     p:{1:{s:4,r:"10",     l:"40 lb/hand",n:"3-sec eccentric. Pause at stretch. Full hip extension at top."},
+        2:{s:4,r:"12",     l:"40 lb/hand",n:"Volume increase. The loaded stretch is the point."},
+        3:{s:4,r:"10",     l:"40 lb/hand",n:"4-sec eccentric. Last set to RPE 9."}}},
+    {id:"b-gs",name:"Goblet Squat",            pri:2,seg:"main",target:"Quads · Glutes · Core bracing",
+     cues:"Bell at chest, elbows inside knees. Squat to depth — thighs parallel or below. Chest up throughout. Drive knees out. Pause 1 sec at bottom. Full hip extension at top.",
+     golf:null,
+     p:{1:{s:4,r:"10",     l:"40 lb",     n:"Depth over load. Own the bottom position."},
+        2:{s:4,r:"12",     l:"40 lb",     n:"Volume increase. 3-sec eccentric."},
+        3:{s:4,r:"12",     l:"40 lb",     n:"Paused goblet: 2-sec at bottom. Last set to RPE 9."}}},
+    {id:"b-ht",name:"KB Hip Thrust",           pri:3,seg:"main",target:"Glutes (peak contraction)",
+     cues:"Back on bench or floor. Bell on hips. Drive hips to full extension — squeeze glutes hard at top. 2-sec hold at top. Controlled eccentric. Do not hyperextend the lower back.",
+     golf:"Glute peak contraction strength equals power at impact.",
+     p:{1:{s:4,r:"12",     l:"40 lb",     n:"2-sec hold at top. Glute squeeze must be felt, not just performed."},
+        2:{s:4,r:"15",     l:"40 lb",     n:"Volume increase. 15 reps at RPE 8."},
+        3:{s:4,r:"15",     l:"40 lb",     n:"Last 2 sets at RPE 9. Squeeze every single rep."}}},
+  ]},
+  C:{label:"Pull",muscles:"Lats · Rhomboids · Biceps · Rear Delts",exercises:[
+    {id:"c-hp",name:"Swing to High Pull",      pri:1,seg:"main",target:"Rear delt · Upper trap · Rhomboids",
+     cues:"Swing generates the power — at shoulder height, pull elbow high and back. Elbow above the bell at the top. Ballistic — do not slow it down. Lat activation on the way down.",
+     golf:"Proximal-to-distal sequencing mirrors the pull pattern in the backswing.",
+     p:{1:{s:4,r:"12/side",l:"40 lb",     n:"Learn the swing-to-pull transition. Power, not muscle."},
+        2:{s:4,r:"12/side",l:"40 lb",     n:"Rear delt and upper trap activation primes the rows."},
+        3:{s:4,r:"12/side",l:"40 lb",     n:"Max intent. Every rep at full speed."}}},
+    {id:"c-dr",name:"Double KB Row",            pri:1,seg:"main",target:"Lats · Rhomboids · Mid-trap",
+     cues:"Hip hinge to 45°. Pull elbows to hip — not up like a high pull. Full retraction at top. 3-sec eccentric — feel the loaded stretch at the bottom. Lats, not arms, are the prime mover.",
+     golf:null,
+     p:{1:{s:4,r:"10",     l:"2×25 lb",   n:"3-sec down. Full stretch at bottom. Feel the lats load."},
+        2:{s:5,r:"10",     l:"2×25 lb",   n:"Volume peak. Renegade row introduced as accessory."},
+        3:{s:5,r:"10",     l:"2×25 lb",   n:"Drop set on last 2: to near-failure → single-arm continue."}}},
+    {id:"c-sr",name:"Single-Arm KB Row",        pri:1,seg:"main",target:"Lats · Biceps · Rear delt",
+     cues:"Brace on bench or free-standing. Pull elbow past hip. Full hang at bottom, full retraction at top. 3-sec eccentric. The stretch at the bottom is where the growth happens.",
+     golf:"Lat strength equals pulling power and clubhead control on the downswing.",
+     p:{1:{s:4,r:"10/side",l:"40 lb",     n:"Per side. Full ROM, controlled."},
+        2:{s:4,r:"12/side",l:"40 lb",     n:"Volume increase — 2 extra reps per side."},
+        3:{s:4,r:"AMRAP+", l:"40→25 lb",  n:"Drop set: 40 lb to near-failure → switch 25 lb, continue without rest."}}},
+    {id:"c-zc",name:"Zottman Curl",             pri:2,seg:"main",target:"Biceps brachii · Brachioradialis",
+     cues:"Supinated curl up. At top: rotate to pronated grip. 3-sec eccentric down with pronated grip — overloads brachioradialis. Rotate back to supinated at bottom. Slow and controlled.",
+     golf:null,
+     p:{1:{s:3,r:"10",     l:"25 lb",     n:"Learn the rotation pattern. Controlled throughout."},
+        2:{s:4,r:"10",     l:"25 lb",     n:"Add 1 set. Last set RPE 8."},
+        3:{s:4,r:"10",     l:"25 lb",     n:"4-sec eccentric. Last set to near-failure."}}},
+    {id:"c-rr",name:"Renegade Row",             pri:2,seg:"main",target:"Lats · Anti-rotation core",
+     cues:"Push-up position on bells. Core rigid — do not rotate the hips. Row one bell to hip while opposite arm presses into its bell. Slow and controlled. Hips parallel to floor.",
+     golf:"Anti-rotation core demand mirrors the resistance needed through impact.",
+     p:{1:{s:0,r:"—",      l:"2×25 lb",   n:"Not prescribed in Phase I."},
+        2:{s:3,r:"6/side", l:"2×25 lb",   n:"Introduced Phase II. Per side."},
+        3:{s:3,r:"8/side", l:"2×25 lb",   n:"Per side. Anti-rotation challenge increases with speed."}}},
+    {id:"c-ld",name:"50-Rep Arm Ladder",        pri:3,seg:"finisher",target:"Biceps · Brachioradialis · Triceps long head",
+     cues:"3 rounds, no rest within round. Curl 10 → Hammer 10 → Zottman 10 → Crush Grip 10 → OH Tricep Ext 10. 90 sec between rounds. 3-sec eccentric every rep. Total 150 reps.",
+     golf:null,
+     p:{1:{s:3,r:"50",     l:"25 / 15 lb",n:"3 rounds. 150 total reps. Feel the arms by round 3."},
+        2:{s:3,r:"50",     l:"25 / 15 lb",n:"Demand perfect form. Every eccentric counts."},
+        3:{s:3,r:"50",     l:"25 / 15 lb",n:"OH extensions to failure on round 3."}}},
+  ]},
+  D:{label:"Power",muscles:"Full Body · Posterior Chain · Grip",exercises:[
+    {id:"d-s2",name:"Two-Hand Swing",           pri:1,seg:"main",target:"Posterior chain · Power endurance",
+     cues:"Max intent — every rep. These are not conditioning swings. Max hip snap, every single rep. Bell should float to shoulder height from power alone. 8×20 = 160 reps.",
+     golf:"Peak power endurance. Exactly what you need on holes 15 through 18.",
+     p:{1:{s:6,r:"15",     l:"40 lb",     n:"90 total reps. Max intent on every rep — not conditioning pace."},
+        2:{s:8,r:"20",     l:"40 lb",     n:"160 reps. Volume peak. This is serious work."},
+        3:{s:8,r:"20",     l:"40 lb",     n:"160 reps at maximum power output. No pacing."}}},
+    {id:"d-s1",name:"Single-Arm Swing",         pri:1,seg:"main",target:"Posterior chain · Anti-rotation",
+     cues:"Same as Day B but power-focused. Mental focus is as important as physical at this point. Own the anti-rotation demand. Every rep with the same snap as rep one.",
+     golf:null,
+     p:{1:{s:4,r:"20/side",l:"40 lb",     n:"Per side. 80 total reps."},
+        2:{s:4,r:"20/side",l:"40 lb",     n:"Per side. 80 total reps."},
+        3:{s:4,r:"20/side",l:"40 lb",     n:"Max intent. Every rep."}}},
+    {id:"d-cl",name:"Double KB Clean",          pri:1,seg:"main",target:"Full body · Power · Grip",
+     cues:"Hip hinge like a swing. As the bell rises, pull elbows back and receive in the rack position. Wrist neutral in rack — bell rests on forearm. No banging. Clean = power + technique.",
+     golf:null,
+     p:{1:{s:4,r:"5",      l:"2×25 lb",   n:"Learn the rack position. 5 reps allows full focus on technique."},
+        2:{s:4,r:"6",      l:"2×25 lb",   n:"Volume increase. Every clean crisp."},
+        3:{s:4,r:"6",      l:"2×25 lb",   n:"Max intent. These should look effortless."}}},
+    {id:"d-fc",name:"Farmer Carry",             pri:2,seg:"main",target:"Grip · Core · Traps",
+     cues:"Bells at sides. Stand tall — do not lean. Shoulders packed down. Steady gait. Grip white-knuckle throughout. Entire posterior chain braced. Walk until grip fails.",
+     golf:"Grip endurance directly reduces clubhead wobble through impact.",
+     p:{1:{s:3,r:"30 sec", l:"40 lb/hand",n:"30 seconds per set. Grip to failure if needed."},
+        2:{s:4,r:"30 sec", l:"40 lb/hand",n:"Add 1 set. Volume increase."},
+        3:{s:4,r:"45 sec", l:"40 lb/hand",n:"45 seconds per set. Grip endurance peak."}}},
+    {id:"d-oc",name:"Overhead Carry",           pri:2,seg:"main",target:"Shoulder stability · Core · Balance",
+     cues:"Bell locked out overhead. Pack the shoulder — lat engaged. Look forward, not up. Walk slowly and deliberately. Any wobble: stop, reset, continue. Stability over speed.",
+     golf:"Overhead stability equals lead arm control throughout the backswing.",
+     p:{1:{s:3,r:"20s/side",l:"25 lb",    n:"20 seconds per side. Shoulder stability is the goal."},
+        2:{s:3,r:"30s/side",l:"25 lb",    n:"30 seconds per side. Feel every second."},
+        3:{s:3,r:"30s/side",l:"25 lb",    n:"Shoulder stability mastery."}}},
+    {id:"d-tg",name:"Turkish Get-Up",           pri:3,seg:"main",target:"Full body · Shoulder stability · Movement quality",
+     cues:"The TGU is a movement quality test — not a conditioning exercise. Each position is a separate skill. Eye on the bell throughout. Never rush a rep. One perfect TGU beats ten sloppy ones.",
+     golf:"TGU builds the 3D shoulder stability that protects against swing-related injury.",
+     p:{1:{s:3,r:"1/side", l:"25 lb",     n:"Per side. Perfect movement — each position deliberate."},
+        2:{s:3,r:"2/side", l:"25 lb",     n:"Per side. 2 consecutive reps with the same quality."},
+        3:{s:3,r:"2/side", l:"25 lb",     n:"Per side. Move with full confidence and ownership."}}},
+  ]},
 };
 
-const phases = [
-  {
-    id:1, label:"Phase I", title:"Foundation", weeks:"1–4",
-    focus:"Motor Pattern Acquisition · Posterior Chain · Arm Foundation",
-    color:PC[0], glow:PG[0], armKey:"p1", rpe:"6–7", volume:"Moderate",
-    sessions:[
-      {
-        day:"Day A", subtitle:"Posterior Chain & Swing Fundamentals",
-        exercises:[
-          {name:"KB Two-Hand Swing",sets:"5 × 10",numSets:5,load:"25 lb — hip snap only; no arm lift",rest:"90",priority:1},
-          {name:"KB Deadlift",sets:"4 × 10",numSets:4,load:"25 lb — lat engagement, neutral spine",rest:"90",priority:1},
-          {name:"KB Suitcase Carry",sets:"3 × 40 yd/side",numSets:3,load:"25 lb — zero trunk lean",rest:"90",priority:1},
-          {name:"KB Goblet Squat",sets:"3 × 12",numSets:3,load:"25 lb — full depth, elbows inside knees",rest:"75",priority:2},
-          {name:"KB Halo",sets:"3 × 8/dir",numSets:3,load:"25 lb — slow and controlled",rest:"60",priority:2},
-          {name:"Dead Bug",sets:"3 × 6/side",numSets:3,load:"Bodyweight — diaphragmatic breathing cue",rest:"60",priority:3},
-        ],
-      },
-      {
-        day:"Day B", subtitle:"Unilateral Patterns & Clean Introduction",
-        exercises:[
-          {name:"KB Single-Arm Swing",sets:"4 × 10/side",numSets:4,load:"25 lb — mirror non-working arm",rest:"90",priority:1},
-          {name:"KB Single-Leg RDL",sets:"3 × 8/side",numSets:3,load:"25 lb — contralateral bell; pelvis level",rest:"90",priority:1},
-          {name:"KB Clean (technique)",sets:"4 × 5/side",numSets:4,load:"25 lb — slow pull, controlled rack",rest:"90",priority:1},
-          {name:"KB Farmer Carry",sets:"3 × 50 yd",numSets:3,load:"25 lb each — scapulae packed",rest:"90",priority:2},
-          {name:"KB Bottoms-Up Press",sets:"3 × 5/side",numSets:3,load:"25 lb — grip hard; full lockout overhead",rest:"90",priority:2},
-          {name:"Thoracic Rotation w/ KB",sets:"2 × 10/side",numSets:2,load:"25 lb — seated rotation",rest:"60",priority:3},
-        ],
-      },
-      {
-        day:"Day C", subtitle:"Turkish Get-Up, Windmill & Conditioning",
-        exercises:[
-          {name:"KB Two-Hand Swing",sets:"5 × 15",numSets:5,load:"25 lb — power intent on every rep",rest:"90",priority:1},
-          {name:"Turkish Get-Up",sets:"3 × 2/side",numSets:3,load:"25 lb — SLOW; pause at each of 7 positions",rest:"120",priority:1},
-          {name:"KB Suitcase Carry",sets:"3 × 40 yd/side",numSets:3,load:"25 lb — progress to lunge hold if easy",rest:"90",priority:1},
-          {name:"KB Windmill",sets:"3 × 6/side",numSets:3,load:"25 lb — thorax faces ceiling; trail hip soft",rest:"90",priority:2},
-          {name:"KB Goblet Squat + Rotation",sets:"3 × 8/side",numSets:3,load:"25 lb — rotate to each knee at bottom",rest:"75",priority:2},
-          {name:"Dead Bug",sets:"2 × 6/side",numSets:2,load:"Bodyweight",rest:"60",priority:3},
-        ],
-      },
-    ],
-    weekNotes:[
-      {label:"Weeks 1–2",note:"Establish the hip hinge pattern before any load increase. Film Day C TGU from the side for self-assessment."},
-      {label:"Week 3",note:"Introduce 35 lb on Deadlift and Two-Hand Swing if form is clean. Add 1 set to each primary movement."},
-      {label:"Week 4 — Deload",note:"Reduce sets by 40% across all movements. Load maintained. Session duration noticeably shorter — intentional and necessary."},
-    ],
-  },
-  {
-    id:2, label:"Phase II", title:"Power Development", weeks:"5–8",
-    focus:"Ballistic Loading · Hip Drive · Rotational Strength · Arm TUT",
-    color:PC[1], glow:PG[1], armKey:"p2", rpe:"7–8", volume:"High",
-    sessions:[
-      {
-        day:"Day A", subtitle:"Heavy Hinge, Swing Power & Rotational Stability",
-        exercises:[
-          {name:"KB Two-Hand Swing — Power",sets:"6 × 10",numSets:6,load:"Max hip snap; 'throw the floor away'",rest:"90",priority:1},
-          {name:"KB Deadlift — Heavy",sets:"5 × 5",numSets:5,load:"Heaviest with perfect technique; 3-sec eccentric",rest:"120",priority:1},
-          {name:"KB Suitcase Carry (heavy)",sets:"4 × 40 yd/side",numSets:4,load:"Heavier bell — max anti-lateral challenge",rest:"120",priority:1},
-          {name:"KB Clean + Press",sets:"4 × 4/side",numSets:4,load:"35 lb+ — clean to rack, press to lockout",rest:"120",priority:2},
-          {name:"KB Windmill",sets:"3 × 6/side",numSets:3,load:"25–35 lb overhead — increase challenge weekly",rest:"90",priority:2},
-          {name:"Pallof-Position KB Hold",sets:"3 × 30 sec/side",numSets:3,load:"25 lb — half-kneeling; resist all rotation",rest:"75",priority:3},
-        ],
-      },
-      {
-        day:"Day B", subtitle:"Unilateral Power, Clean Volume & Loaded Carry",
-        exercises:[
-          {name:"KB Single-Arm Swing",sets:"5 × 10/side",numSets:5,load:"Max hip drive; non-working arm mirrors arc",rest:"90",priority:1},
-          {name:"KB Single-Leg RDL — Loaded",sets:"4 × 8/side",numSets:4,load:"35 lb — contralateral; pelvis absolutely level",rest:"90",priority:1},
-          {name:"KB Farmer Carry",sets:"3 × 60 yd",numSets:3,load:"Heaviest load — grip endurance focus",rest:"120",priority:1},
-          {name:"KB Clean (technique)",sets:"5 × 5/side",numSets:5,load:"Tight arc, forearm rotation; rack quality is the standard",rest:"90",priority:2},
-          {name:"KB Bottoms-Up Press",sets:"4 × 5/side",numSets:4,load:"Progressive load; watch for wrist collapse",rest:"120",priority:2},
-          {name:"Rotational KB Clean",sets:"3 × 4/side",numSets:3,load:"Diagonal pre-rotation; trail hip drives to rack",rest:"90",priority:3},
-        ],
-      },
-      {
-        day:"Day C", subtitle:"Turkish Get-Up Loading, Conditioning & Windmill",
-        exercises:[
-          {name:"KB Swing 10/10 Ladder",sets:"4 rounds",numSets:4,load:"10R + 10L continuous; max hip snap throughout",rest:"120",priority:1},
-          {name:"Turkish Get-Up",sets:"4 × 2/side",numSets:4,load:"Add 5 lb from Phase I; pause at hip bridge",rest:"120",priority:1},
-          {name:"KB Windmill + Pause",sets:"3 × 5/side",numSets:3,load:"2-sec pause at end range; improve thoracic position",rest:"90",priority:1},
-          {name:"KB Goblet Squat — Tempo",sets:"3 × 8",numSets:3,load:"35 lb — 3-sec descent, 1-sec pause, explosive ascent",rest:"90",priority:2},
-          {name:"KB Halo",sets:"3 × 8/dir",numSets:3,load:"Deliberate; no lumbar extension",rest:"60",priority:2},
-          {name:"Pallof-Position KB Hold",sets:"3 × 30 sec/side",numSets:3,load:"25 lb — half-kneeling anti-rotation",rest:"75",priority:3},
-        ],
-      },
-    ],
-    weekNotes:[
-      {label:"Weeks 5–7",note:"Max hip snap intent on all swing variations. Progress clean load only when rack is clean for 2 consecutive sessions."},
-      {label:"Week 8 — Deload",note:"Volume −40%, load maintained. Record yourself — audit technique before entering Phase III."},
-    ],
-  },
-  {
-    id:3, label:"Phase III", title:"Integration & Speed", weeks:"9–12",
-    focus:"Swing Speed · Power Endurance · Kinetic Sequencing · Arm Density",
-    color:PC[2], glow:PG[2], armKey:"p3", rpe:"8–9", volume:"Peak",
-    sessions:[
-      {
-        day:"Day A", subtitle:"RFD Expression, Snatch Introduction & Complex Training",
-        exercises:[
-          {name:"KB Two-Hand Swing — Max Intent",sets:"6 × 8",numSets:6,load:"Accelerate through swing plane; maximal RFD every rep",rest:"120",priority:1},
-          {name:"KB Snatch (intro)",sets:"4 × 5/side",numSets:4,load:"25 lb — clean+press → snatch; punch through at top",rest:"120",priority:1},
-          {name:"KB Suitcase Carry + Lunge",sets:"3 × 6/side",numSets:3,load:"Carry 20 yd + 6 split-stance lunges",rest:"120",priority:1},
-          {name:"KB Clean + Press Complex",sets:"4 × 3/side",numSets:4,load:"Heaviest load — no rest between clean and press",rest:"120",priority:2},
-          {name:"Rotational KB Clean",sets:"4 × 4/side",numSets:4,load:"Maximal velocity; thorax leads initiation",rest:"90",priority:2},
-          {name:"Pallof-Position KB Hold",sets:"3 × 8/side",numSets:3,load:"Controlled rotation; resist momentum at end range",rest:"75",priority:3},
-        ],
-      },
-      {
-        day:"Day B", subtitle:"Heavy Unilateral, Snatch Volume & TGU Loading",
-        exercises:[
-          {name:"KB Snatch",sets:"4 × 5/side",numSets:4,load:"Speed focus — hip drive is everything; arm guides only",rest:"120",priority:1},
-          {name:"KB Single-Arm Swing",sets:"5 × 8/side",numSets:5,load:"Heaviest single-arm load; plank lockout at top",rest:"120",priority:1},
-          {name:"Turkish Get-Up",sets:"3 × 2/side",numSets:3,load:"Heaviest load achieved; each position deliberate",rest:"120",priority:1},
-          {name:"KB Windmill — Heavy",sets:"3 × 5/side",numSets:3,load:"Maximal overhead load; full thoracic rotation at bottom",rest:"120",priority:2},
-          {name:"KB Single-Leg RDL + Row",sets:"3 × 8/side",numSets:3,load:"Heaviest RDL + ipsilateral row at bottom",rest:"90",priority:2},
-          {name:"KB Bottoms-Up Press",sets:"3 × 5/side",numSets:3,load:"Heaviest bottoms-up load achieved",rest:"120",priority:3},
-        ],
-      },
-      {
-        day:"Day C", subtitle:"Movement Complex, Conditioning & Benchmark",
-        exercises:[
-          {name:"KB Complex: Swing → Clean → Press",sets:"4 × 3/side",numSets:4,load:"No rest within complex; 2 min between sets",rest:"120",priority:1},
-          {name:"KB Swing 10/10 Ladder",sets:"2 rounds (5/10/15/10/5)",numSets:2,load:"45 reps/side per round; max intent throughout",rest:"120",priority:1},
-          {name:"KB Snatch (intro)",sets:"3 × 5/side",numSets:3,load:"Speed focus; punch through at top",rest:"120",priority:1},
-          {name:"KB Goblet Squat + Rotation",sets:"3 × 8/side",numSets:3,load:"Squat + rotate and press at top; control return",rest:"90",priority:2},
-          {name:"KB Suitcase Carry",sets:"3 × max distance",numSets:3,load:"Carry until form breaks; record distance for benchmark",rest:"120",priority:2},
-          {name:"KB Halo",sets:"2 × 10/dir",numSets:2,load:"Recovery pace; scapular decompression",rest:"60",priority:3},
-        ],
-      },
-    ],
-    weekNotes:[
-      {label:"Weeks 9–11",note:"Snatch at 25 lb only — technique precedes load. Complex sequences are the primary stimulus. Zero compromised reps."},
-      {label:"Week 12 — Benchmark",note:"Max two-hand swings (2 min). Heaviest TGU. Max suitcase carry distance. Max single-arm swings (90 sec/side). Record all metrics."},
-    ],
-  },
-];
-
-const mobilityProtocol = [
-  {move:"Hip 90/90 IR/ER",protocol:"3 × 45 sec/side",purpose:"Hip dissociation, trail-hip internal rotation for backswing"},
-  {move:"Quadruped Thoracic Rotation",protocol:"2 × 10/side",purpose:"T-spine rotation, dissociation from lumbar segment"},
-  {move:"World's Greatest Stretch",protocol:"2 × 5/side",purpose:"Multi-plane hip, hamstring, thoracic integration"},
-  {move:"Half-Kneeling Hip Flexor + Rotation",protocol:"2 × 30 sec/side",purpose:"Trail hip extension, anterior chain release"},
-  {move:"Shoulder CARs",protocol:"2 × 5 circles/side",purpose:"Glenohumeral health, full-arc shoulder prep"},
-  {move:"Ankle Dorsiflexion Mobilization",protocol:"2 × 10/side",purpose:"Athletic address position, weight transfer mechanics"},
-  {move:"Dead Bug",protocol:"2 × 5/side",purpose:"IAP activation, lumbo-pelvic control"},
-  {move:"KB Deadlift — Activation",protocol:"1 × 10",purpose:"Hip hinge groove, glute activation, posterior chain wake-up"},
-];
-
-// ─── DURATION LOGIC ─────────────────────────────────────────────────
-function getActiveExercises(exercises, maxCount) {
-  const sorted = [...exercises].sort((a,b) => a.priority - b.priority);
-  return sorted.slice(0, Math.min(maxCount, sorted.length));
+// ── AUDIO ─────────────────────────────────────────────────────
+let _ctx = null;
+function getCtx() {
+  if (!_ctx) { try { _ctx = new (window.AudioContext || window.webkitAudioContext)(); } catch(e){} }
+  return _ctx;
 }
-
-function getActiveArmExercises(armExs, maxCount) {
-  const sorted = [...armExs].sort((a,b) => a.priority - b.priority);
-  return sorted.slice(0, Math.min(maxCount, sorted.length));
-}
-
-function getTierForDuration(mins) {
-  return DURATION_TIERS.find(t => t.mins === mins) || DURATION_TIERS[2];
-}
-
-function estimateMinutes(mainExs, armExs, tier) {
-  // Rough estimate: each main exercise ~3 min, each arm exercise ~2.5 min, mobility ~8 min
-  const mainMins = mainExs.length * 3;
-  const armMins = armExs.length * 2.5;
-  const mobMins = tier.segments.mobility ? 8 : 0;
-  return Math.round(mainMins + armMins + mobMins);
-}
-
-// ─── AUDIO ──────────────────────────────────────────────────────────
-function playBeep(freq=880,dur=0.15,vol=0.4){
-  try{const ctx=new(window.AudioContext||window.webkitAudioContext)();const osc=ctx.createOscillator(),gain=ctx.createGain();osc.connect(gain);gain.connect(ctx.destination);osc.frequency.value=freq;osc.type="sine";gain.gain.setValueAtTime(vol,ctx.currentTime);gain.gain.exponentialRampToValueAtTime(0.001,ctx.currentTime+dur);osc.start(ctx.currentTime);osc.stop(ctx.currentTime+dur);}catch(e){}
-}
-function playChime(){
-  setTimeout(()=>playBeep(660,0.12),0);
-  setTimeout(()=>playBeep(880,0.12),130);
-  setTimeout(()=>playBeep(1100,0.25),260);
-}
-
-// ─── STORAGE ────────────────────────────────────────────────────────
-const STORAGE_KEY = "golfkb_v4";
-function loadProgress(){try{const r=localStorage.getItem(STORAGE_KEY);return r?JSON.parse(r):{}}catch{return{}}}
-function saveProgress(d){try{localStorage.setItem(STORAGE_KEY,JSON.stringify(d))}catch{}}
-
-// ─── DURATION SLIDER ────────────────────────────────────────────────
-function DurationSlider({ value, onChange, tier, mainCount, armCount }) {
-  const steps = DURATION_TIERS.map(t => t.mins);
-  const idx = steps.indexOf(value);
-
-  return (
-    <div style={{
-      background: C.surfaceAlt, border: `1px solid ${C.border}`,
-      borderRadius: 12, padding: "16px 18px", marginBottom: 18,
-    }}>
-      {/* Header row */}
-      <div style={{ display:"flex", justifyContent:"space-between", alignItems:"center", marginBottom:14 }}>
-        <div>
-          <div style={{ fontSize:11, color: C.textMuted, letterSpacing:"0.1em", textTransform:"uppercase", marginBottom:3 }}>Session Duration</div>
-          <div style={{ display:"flex", alignItems:"baseline", gap:8 }}>
-            <span style={{ fontFamily:"'Courier New',monospace", fontSize:32, fontWeight:"700", color: tier.timerColor, lineHeight:1 }}>{value}</span>
-            <span style={{ fontSize:14, color: C.textSub, fontWeight:"600" }}>min</span>
-            <span style={{ fontSize:13, color: tier.timerColor, fontWeight:"700", marginLeft:4 }}>{tier.badge} {tier.label}</span>
-          </div>
-        </div>
-        {/* Segment pills */}
-        <div style={{ display:"flex", gap:5, flexWrap:"wrap", justifyContent:"flex-end" }}>
-          {[
-            { label:"Mobility", on: tier.segments.mobility, color:"#3D9B6A" },
-            { label:"Main", on: tier.segments.main, color: C.gold },
-            { label:"Arms", on: tier.segments.arm, color: C.purple },
-          ].map(s => (
-            <div key={s.label} style={{
-              padding:"3px 9px", borderRadius:20, fontSize:10, fontWeight:"700",
-              background: s.on ? `${s.color}25` : C.border,
-              color: s.on ? s.color : C.textMuted,
-              border: `1px solid ${s.on ? s.color+"50" : "transparent"}`,
-              letterSpacing:"0.05em",
-            }}>{s.label}</div>
-          ))}
-        </div>
-      </div>
-
-      {/* Description */}
-      <div style={{ fontSize:12, color: C.textSub, marginBottom:14, fontStyle:"italic" }}>{tier.desc}</div>
-
-      {/* Slider */}
-      <div style={{ position:"relative", padding:"6px 0 4px" }}>
-        {/* Track background */}
-        <div style={{ position:"relative", height:6, borderRadius:3, background: C.border }}>
-          {/* Filled portion */}
-          <div style={{
-            position:"absolute", left:0, top:0, height:"100%",
-            width: `${(idx/(steps.length-1))*100}%`,
-            background: `linear-gradient(90deg, #3D9B6A, ${tier.timerColor})`,
-            borderRadius:3, transition:"width 0.2s",
-          }}/>
-          {/* Step dots */}
-          {steps.map((s,i) => (
-            <div key={s} onClick={() => onChange(s)} style={{
-              position:"absolute",
-              left: `${(i/(steps.length-1))*100}%`,
-              top:"50%", transform:"translate(-50%,-50%)",
-              width: i <= idx ? 10 : 8,
-              height: i <= idx ? 10 : 8,
-              borderRadius:"50%",
-              background: i <= idx ? tier.timerColor : C.border,
-              border: `2px solid ${i <= idx ? tier.timerColor : C.border}`,
-              cursor:"pointer",
-              transition:"all 0.2s",
-              zIndex:2,
-              boxShadow: i === idx ? `0 0 10px ${tier.timerColor}80` : "none",
-            }}/>
-          ))}
-        </div>
-        {/* HTML range input overlaid for native drag on touch */}
-        <input
-          type="range" min={0} max={steps.length-1} step={1} value={idx}
-          onChange={e => onChange(steps[parseInt(e.target.value)])}
-          style={{
-            position:"absolute", inset:"0 -4px",
-            opacity:0, cursor:"pointer", height:"100%", width:"calc(100% + 8px)",
-            WebkitAppearance:"none",
-          }}
-        />
-      </div>
-
-      {/* Step labels */}
-      <div style={{ display:"flex", justifyContent:"space-between", marginTop:10 }}>
-        {steps.map((s,i) => (
-          <div key={s} style={{
-            fontSize:10, fontWeight: i===idx?"800":"400",
-            color: i===idx ? tier.timerColor : C.textMuted,
-            textAlign:"center", cursor:"pointer",
-            flex:1,
-          }} onClick={() => onChange(s)}>{s}m</div>
-        ))}
-      </div>
-
-      {/* Exercise count summary */}
-      <div style={{
-        marginTop:14, padding:"10px 14px",
-        background: C.surface, borderRadius:8,
-        display:"flex", gap:16, flexWrap:"wrap",
-      }}>
-        {tier.segments.mobility && (
-          <CountPill label="Mobility" count="8 min warm-up" color={C.green} />
-        )}
-        <CountPill
-          label="Main Block"
-          count={`${mainCount} exercise${mainCount!==1?"s":""}`}
-          color={C.gold}
-        />
-        {tier.segments.arm && (
-          <CountPill
-            label="Arm Finisher"
-            count={`${armCount} exercise${armCount!==1?"s":""}`}
-            color={C.purple}
-          />
-        )}
-        {!tier.segments.arm && (
-          <div style={{ fontSize:11, color: C.textMuted, fontStyle:"italic", alignSelf:"center" }}>
-            Arm finisher unlocks at 20 min
-          </div>
-        )}
-      </div>
-    </div>
-  );
-}
-
-function CountPill({ label, count, color }) {
-  return (
-    <div style={{ display:"flex", flexDirection:"column", gap:1 }}>
-      <div style={{ fontSize:9, color: C.textMuted, letterSpacing:"0.08em", textTransform:"uppercase" }}>{label}</div>
-      <div style={{ fontSize:13, fontWeight:"700", color }}>{count}</div>
-    </div>
-  );
-}
-
-// ─── TIMER ──────────────────────────────────────────────────────────
-function TimerPanel({ phaseColor }) {
-  const [mode, setMode]   = useState("sw");
-  const [swRun, setSwRun] = useState(false);
-  const [swMs, setSwMs]   = useState(0);
-  const [preset, setPreset] = useState(90);
-  const [rem, setRem]     = useState(90);
-  const [restRun, setRestRun] = useState(false);
-  const [done, setDone]   = useState(false);
-  const swRef = useRef(); const restRef = useRef(); const startRef = useRef(0);
-
-  useEffect(() => {
-    if(swRun){ startRef.current=Date.now()-swMs; swRef.current=setInterval(()=>setSwMs(Date.now()-startRef.current),50); }
-    else clearInterval(swRef.current);
-    return()=>clearInterval(swRef.current);
-  },[swRun]);
-
-  useEffect(() => {
-    if(restRun){
-      restRef.current=setInterval(()=>{
-        setRem(r=>{
-          if(r<=0.05){ clearInterval(restRef.current); setRestRun(false); setDone(true); playChime(); if(navigator.vibrate)navigator.vibrate([200,100,200]); return 0; }
-          if(r>2.95&&r<=3.05) playBeep(440,0.08,0.2);
-          return r-0.05;
-        });
-      },50);
-    } else clearInterval(restRef.current);
-    return()=>clearInterval(restRef.current);
-  },[restRun]);
-
-  const fmtSw=ms=>{const m=Math.floor(ms/60000),s=Math.floor((ms%60000)/1000),cs=Math.floor((ms%1000)/10);return`${String(m).padStart(2,"0")}:${String(s).padStart(2,"0")}.${String(cs).padStart(2,"0")}`;};
-  const fmtR=s=>{const m=Math.floor(s/60),sec=Math.ceil(s%60);return`${String(m).padStart(2,"0")}:${String(sec>=60?59:sec).padStart(2,"0")}`;};
-  const circ=2*Math.PI*42; const pct=Math.max(0,rem/preset);
-  const rc=done?C.red:pct<0.25?C.gold:phaseColor;
-
-  return(
-    <div style={{background:C.surfaceAlt,border:`1px solid ${C.border}`,borderRadius:12,overflow:"hidden",marginBottom:18}}>
-      <div style={{display:"flex"}}>
-        {[["sw","⏱  Stopwatch"],["rest","⏲  Rest Timer"]].map(([id,lbl])=>(
-          <button key={id} onClick={()=>setMode(id)} style={{flex:1,padding:"10px 0",border:"none",cursor:"pointer",fontSize:11,fontWeight:"700",letterSpacing:"0.1em",textTransform:"uppercase",background:mode===id?phaseColor:"transparent",color:mode===id?"#000":C.textMuted,borderBottom:mode!==id?`1px solid ${C.border}`:"none"}}>{lbl}</button>
-        ))}
-      </div>
-      {mode==="sw"&&(
-        <div style={{padding:"16px 20px",display:"flex",alignItems:"center",gap:20,flexWrap:"wrap"}}>
-          <div style={{fontFamily:"'Courier New',monospace",fontSize:36,fontWeight:"700",color:swRun?phaseColor:C.text,letterSpacing:"0.06em",lineHeight:1,textShadow:swRun?`0 0 20px ${phaseColor}60`:"none",minWidth:190}}>{fmtSw(swMs)}</div>
-          <div style={{display:"flex",gap:8}}>
-            <TBtn color={swRun?C.red:phaseColor} onClick={()=>setSwRun(r=>!r)}>{swRun?"Pause":swMs>0?"Resume":"Start"}</TBtn>
-            <TBtn color={C.border} tc={C.textSub} onClick={()=>{setSwRun(false);setSwMs(0);}}>Reset</TBtn>
-          </div>
-        </div>
-      )}
-      {mode==="rest"&&(
-        <div style={{padding:"14px 20px",display:"flex",alignItems:"center",gap:18,flexWrap:"wrap"}}>
-          <div style={{position:"relative",width:96,height:96,flexShrink:0}}>
-            <svg width="96" height="96" style={{transform:"rotate(-90deg)"}}>
-              <circle cx="48" cy="48" r="42" fill="none" stroke={C.border} strokeWidth="7"/>
-              <circle cx="48" cy="48" r="42" fill="none" stroke={rc} strokeWidth="7" strokeDasharray={circ} strokeDashoffset={circ*(1-pct)} strokeLinecap="round" style={{transition:"stroke-dashoffset 0.08s linear,stroke 0.4s"}}/>
-            </svg>
-            <div style={{position:"absolute",inset:0,display:"flex",alignItems:"center",justifyContent:"center"}}>
-              <span style={{fontFamily:"'Courier New',monospace",fontSize:done?13:19,fontWeight:"700",color:done?C.green:rc}}>{done?"GO!":fmtR(rem)}</span>
-            </div>
-          </div>
-          <div style={{flex:1,minWidth:160}}>
-            <div style={{display:"flex",gap:5,marginBottom:10,flexWrap:"wrap"}}>
-              {[{v:60,l:"1m"},{v:75,l:"1:15"},{v:90,l:"1:30"},{v:120,l:"2m"}].map(p=>(
-                <button key={p.v} onClick={()=>{setPreset(p.v);setRem(p.v);setRestRun(false);setDone(false);}} style={{padding:"5px 11px",borderRadius:5,border:`1.5px solid ${preset===p.v?phaseColor:C.border}`,background:preset===p.v?phaseColor:"transparent",color:preset===p.v?"#000":C.textSub,fontSize:12,fontWeight:"700",cursor:"pointer"}}>{p.l}</button>
-              ))}
-            </div>
-            <div style={{display:"flex",gap:8}}>
-              <TBtn color={restRun?C.red:done?C.green:phaseColor} onClick={()=>{if(done){setRem(preset);setDone(false);setRestRun(true);}else setRestRun(r=>!r);}}>{restRun?"Pause":done?"Again":rem<preset?"Resume":"Start"}</TBtn>
-              <TBtn color={C.border} tc={C.textSub} onClick={()=>{setRestRun(false);setRem(preset);setDone(false);}}>Reset</TBtn>
-            </div>
-            {done&&<div style={{marginTop:6,fontSize:11,color:C.green}}>✓ Rest complete — next set when ready</div>}
-          </div>
-        </div>
-      )}
-    </div>
-  );
-}
-function TBtn({onClick, color, tc, children}) {
-  return (
-    <button
-      onClick={onClick}
-      style={{padding:"8px 18px",borderRadius:6,border:"none",background:color,
-              color:tc||"#000",cursor:"pointer",fontSize:11,fontWeight:"800",
-              letterSpacing:"0.08em",textTransform:"uppercase"}}
-    >
-      {children}
-    </button>
-  );
-}
-
-// ─── SET TRACKER ────────────────────────────────────────────────────
-function SetTracker({exKey,numSets,color,progress,onToggle}){
-  const done=progress[exKey]||[];
-  return(
-    <div style={{display:"flex",gap:5,alignItems:"center",marginTop:6,flexWrap:"wrap"}}>
-      {Array.from({length:numSets},(_,i)=>{const c=done.includes(i);return(
-        <button key={i} onClick={()=>onToggle(exKey,i)} style={{width:30,height:30,borderRadius:6,border:`2px solid ${c?color:C.border}`,background:c?color:"transparent",cursor:"pointer",display:"flex",alignItems:"center",justifyContent:"center",fontSize:11,fontWeight:"800",color:c?"#000":C.textMuted,boxShadow:c?`0 0 8px ${color}60`:"none"}}>
-          {c?"✓":i+1}
-        </button>
-      );})}
-      <span style={{fontSize:10,color:C.textMuted,marginLeft:2}}>{done.length}/{numSets}</span>
-    </div>
-  );
-}
-
-// ─── EXERCISE ROW ────────────────────────────────────────────────────
-function ExRow({ex,idx,phaseColor,sessionKey,progress,onToggle,isArm,dimmed}){
-  const [open,setOpen]=useState(false);
-  const exKey=`${sessionKey}_${ex.name.replace(/\s/g,"_")}`;
-  const cueData=CUES[ex.name];
-  const done=(progress[exKey]||[]).length;
-  const allDone=done>=ex.numSets;
-  const rs=parseInt(ex.rest)||0;
-  const rl=rs>=120?`${rs/60}m`:rs>=60?`${Math.floor(rs/60)}m${rs%60>0?" "+rs%60+"s":""}`:rs+"s";
-
-  return(
-    <div style={{borderBottom:`1px solid ${C.border}`,background:allDone?`${phaseColor}08`:dimmed?"rgba(0,0,0,0.15)":"transparent",opacity:dimmed?0.45:1,transition:"opacity 0.2s"}}>
-      <div style={{padding:"12px 16px"}}>
-        <div style={{display:"flex",alignItems:"flex-start",gap:6,marginBottom:4}}>
-          {/* Priority dot */}
-          <div style={{width:6,height:6,borderRadius:"50%",background:ex.priority===1?phaseColor:ex.priority===2?C.gold:C.border,flexShrink:0,marginTop:5}}/>
-          <div style={{flex:1}}>
-            <div style={{display:"flex",alignItems:"center",gap:6,flexWrap:"wrap",marginBottom:3}}>
-              <span style={{fontSize:13,fontWeight:"700",color:allDone?C.textMuted:C.text,textDecoration:allDone?"line-through":"none"}}>{ex.name}</span>
-              {cueData&&<button onClick={()=>setOpen(o=>!o)} style={{background:open?phaseColor:C.border,border:"none",borderRadius:4,padding:"2px 8px",cursor:"pointer",fontSize:10,fontWeight:"700",color:open?"#000":C.textMuted}}>{open?"▲ CUES":"▼ CUES"}</button>}
-              {isArm&&ex.target&&<span style={{fontSize:9,color:C.purple,background:C.purpleDim,padding:"1px 6px",borderRadius:3,fontWeight:"700"}}>{ex.target.split(",")[0].trim()}</span>}
-            </div>
-            <div style={{display:"flex",gap:10,flexWrap:"wrap",marginBottom:3}}>
-              <span style={{fontSize:12,color:phaseColor,fontWeight:"700"}}>{ex.sets}</span>
-              <span style={{fontSize:11,color:C.textSub}}>{ex.load}</span>
-            </div>
-            <span style={{fontSize:10,color:C.textMuted}}>Rest: {rl}</span>
-          </div>
-        </div>
-        <SetTracker exKey={exKey} numSets={ex.numSets} color={phaseColor} progress={progress} onToggle={onToggle}/>
-      </div>
-      {open&&cueData&&(
-        <div style={{padding:"0 16px 14px",borderTop:`1px solid ${C.border}`}}>
-          <div style={{background:C.surface,borderRadius:8,padding:"12px 14px",marginTop:10}}>
-            <div style={{marginBottom:8}}>
-              <div style={{fontSize:10,fontWeight:"700",color:phaseColor,letterSpacing:"0.1em",textTransform:"uppercase",marginBottom:5}}>Technical Cues</div>
-              <div style={{fontSize:12,color:C.text,lineHeight:1.7}}>{cueData.cue}</div>
-            </div>
-            {cueData.golf&&(
-              <div style={{borderTop:`1px solid ${C.border}`,paddingTop:8}}>
-                <div style={{fontSize:10,fontWeight:"700",color:C.gold,letterSpacing:"0.1em",textTransform:"uppercase",marginBottom:4}}>Golf Transfer</div>
-                <div style={{fontSize:12,color:C.textSub,lineHeight:1.65,fontStyle:"italic"}}>{cueData.golf}</div>
-              </div>
-            )}
-          </div>
-        </div>
-      )}
-    </div>
-  );
-}
-
-// ─── PROGRESS VIEW ───────────────────────────────────────────────────
-function ProgressView({progress,onClear}){
-  const sessionKeys=[];
-  phases.forEach((ph,pi)=>{
-    ph.sessions.forEach((sess,si)=>{
-      const key=`p${pi}_s${si}`;
-      const total=sess.exercises.reduce((a,ex)=>a+ex.numSets,0);
-      const done=sess.exercises.reduce((a,ex)=>a+(progress[`${key}_${ex.name.replace(/\s/g,"_")}`]||[]).length,0);
-      sessionKeys.push({key,label:`P${pi+1} ${sess.day}`,total,done,phaseColor:ph.color});
-    });
-    ["A","B","C"].forEach((day,di)=>{
-      const key=`arm_p${pi}_s${di}`;
-      const exs=armFinishers[ph.armKey][day];
-      const total=exs.reduce((a,ex)=>a+ex.numSets,0);
-      const done=exs.reduce((a,ex)=>a+(progress[`${key}_${ex.name.replace(/\s/g,"_")}`]||[]).length,0);
-      sessionKeys.push({key,total,done,phaseColor:C.purple});
-    });
+function playChime() {
+  const ctx = getCtx(); if (!ctx) return;
+  [523,659,784].forEach((freq,i) => {
+    const o = ctx.createOscillator(), g = ctx.createGain();
+    o.connect(g); g.connect(ctx.destination);
+    o.frequency.value = freq; o.type = "sine";
+    const t = ctx.currentTime + i * 0.18;
+    g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(0.35,t+0.04); g.gain.linearRampToValueAtTime(0,t+0.5);
+    o.start(t); o.stop(t+0.55);
   });
-  const totalSets=sessionKeys.reduce((a,s)=>a+s.total,0);
-  const doneSets=sessionKeys.reduce((a,s)=>a+s.done,0);
-  const overallPct=totalSets?Math.round(doneSets/totalSets*100):0;
+}
+function playWarn() {
+  const ctx = getCtx(); if (!ctx) return;
+  const o = ctx.createOscillator(), g = ctx.createGain();
+  o.connect(g); g.connect(ctx.destination);
+  o.frequency.value = 880; o.type = "sine";
+  const t = ctx.currentTime;
+  g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(0.2,t+0.01); g.gain.linearRampToValueAtTime(0,t+0.12);
+  o.start(t); o.stop(t+0.15);
+}
+function haptic(p) { if (navigator.vibrate) navigator.vibrate(p || [60,40,120]); }
 
-  return(
-    <div>
-      <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:16}}>
-        <STitle>Progress Tracker</STitle>
-        <button onClick={onClear} style={{padding:"5px 12px",borderRadius:5,border:`1px solid ${C.border}`,background:"transparent",color:C.red,fontSize:11,fontWeight:"700",cursor:"pointer"}}>Clear All</button>
-      </div>
-      <div style={{background:C.surfaceAlt,borderRadius:10,padding:"16px 18px",marginBottom:20,border:`1px solid ${C.border}`}}>
-        <div style={{display:"flex",justifyContent:"space-between",marginBottom:8}}>
-          <span style={{fontSize:13,fontWeight:"700",color:C.text}}>Overall Completion</span>
-          <span style={{fontFamily:"'Courier New',monospace",fontSize:20,fontWeight:"700",color:C.green}}>{overallPct}%</span>
+// ── UTILS ─────────────────────────────────────────────────────
+function getPhase(w) { return w<=4?1:w<=8?2:3; }
+function isDeload(w) { return w===4||w===8||w===12; }
+function todayKey(d) {
+  const t = new Date();
+  return t.getFullYear()+"-"+String(t.getMonth()+1).padStart(2,"0")+"-"+String(t.getDate()).padStart(2,"0")+"-"+d;
+}
+function fmtTime(s) { return Math.floor(s/60)+":"+String(s%60).padStart(2,"0"); }
+function fmtMs(ms) {
+  const ts=Math.floor(ms/1000),m=Math.floor(ts/60),s=ts%60,cs=Math.floor((ms%1000)/10);
+  return m+":"+String(s).padStart(2,"0")+"."+String(cs).padStart(2,"0");
+}
+
+// ── COMPONENTS ────────────────────────────────────────────────
+
+function SetBtn({num,done,onClick}) {
+  return (
+    <button className={"sbtn"+(done?" done":"")} onClick={onClick}>{num}</button>
+  );
+}
+
+const CIRC_M = 2 * Math.PI * 19;
+const M_PRE = [60, 75, 90, 120];
+
+function MiniTimer() {
+  const [pi2, setPi2] = useState(2);   // preset index — default 90s
+  const [rem,  setRem]  = useState(90);
+  const [run,  setRun]  = useState(false);
+  const [done0,setDone0]= useState(false);
+  const iv = useRef(null);
+  const sel = M_PRE[pi2];
+  const idle = !run && !done0 && rem === sel;
+  const started = run || done0 || rem !== sel;
+
+  useEffect(() => {
+    if (run) {
+      iv.current = setInterval(() => {
+        setRem(p => {
+          if (p <= 1) { clearInterval(iv.current); setRun(false); setDone0(true); playChime(); haptic([80,60,150]); return 0; }
+          if (p === 4) playWarn();
+          return p - 1;
+        });
+      }, 1000);
+    } else { clearInterval(iv.current); }
+    return () => clearInterval(iv.current);
+  }, [run]);
+
+  function tapRing() {
+    if (done0) { setDone0(false); setRem(sel); return; }
+    setRun(r => !r);
+  }
+
+  function reset(e) {
+    e.stopPropagation();
+    clearInterval(iv.current);
+    setRun(false); setDone0(false); setRem(sel);
+  }
+
+  function cyclePreset(e) {
+    e.stopPropagation();
+    if (!idle) return;
+    const ni = (pi2 + 1) % M_PRE.length;
+    setPi2(ni); setRem(M_PRE[ni]);
+  }
+
+  const prog   = sel > 0 ? rem / sel : 0;
+  const offset = CIRC_M * (1 - prog);
+  const sc     = done0 ? "#25996A" : run && rem<=3 ? "#C83018" : run && rem<=10 ? "#E09020" : run ? "#C8840E" : rem!==sel ? "#C8840E" : "#383838";
+  const tc     = run ? (rem<=3?"#C83018":rem<=10?"#E09020":"#F0A826") : done0 ? "#25996A" : started ? "#F0A826" : "#666";
+
+  return (
+    <div style={{display:"flex",alignItems:"center",gap:6,flexShrink:0}}>
+      {started && !done0 && (
+        <button onClick={reset} title="Reset"
+          style={{background:"#222",border:"none",color:"#888",width:24,height:24,borderRadius:6,
+                  cursor:"pointer",fontSize:12,display:"flex",alignItems:"center",justifyContent:"center",
+                  padding:0,lineHeight:1,flexShrink:0}}>
+          ↺
+        </button>
+      )}
+      <div onClick={tapRing} title={done0?"Tap to reset":run?"Tap to pause":"Tap to start"}
+        style={{position:"relative",width:48,height:48,cursor:"pointer",flexShrink:0,userSelect:"none",WebkitUserSelect:"none"}}>
+        <svg width="48" height="48" viewBox="0 0 44 44">
+          <circle cx="22" cy="22" r="19" fill="none" stroke="#222" strokeWidth="4"/>
+          <circle cx="22" cy="22" r="19" fill="none" stroke={sc} strokeWidth="4" strokeLinecap="round"
+            strokeDasharray={CIRC_M} strokeDashoffset={offset} transform="rotate(-90 22 22)"
+            style={{transition:run?"stroke-dashoffset 0.9s linear":"none"}}/>
+        </svg>
+        <div style={{position:"absolute",inset:0,display:"flex",flexDirection:"column",alignItems:"center",justifyContent:"center",gap:1,pointerEvents:"none"}}>
+          {done0 ? (
+            <span style={{fontSize:16,color:"#25996A",lineHeight:1}}>✓</span>
+          ) : (
+            <>
+              <span style={{fontSize:9,fontFamily:"var(--mono)",fontWeight:700,color:tc,letterSpacing:-0.3,lineHeight:1}}>
+                {fmtTime(rem)}
+              </span>
+              <span style={{fontSize:7,color:run?"#C8840E":"#666",lineHeight:1}}>
+                {run ? "❚❚" : "▶"}
+              </span>
+            </>
+          )}
         </div>
-        <div style={{height:8,background:C.border,borderRadius:4,overflow:"hidden"}}>
-          <div style={{height:"100%",width:`${overallPct}%`,background:`linear-gradient(90deg,${C.green},${C.gold})`,borderRadius:4,transition:"width 0.5s"}}/>
-        </div>
-        <div style={{marginTop:6,fontSize:11,color:C.textMuted}}>{doneSets} of {totalSets} total sets logged</div>
       </div>
-      {phases.map((ph,pi)=>{
-        const phKeys=sessionKeys.filter((_,i)=>Math.floor(i/4)===pi);
-        const phTotal=ph.sessions.reduce((a,s)=>a+s.exercises.reduce((b,e)=>b+e.numSets,0),0);
-        const phDone=ph.sessions.reduce((a,s,si)=>a+s.exercises.reduce((b,ex)=>b+(progress[`p${pi}_s${si}_${ex.name.replace(/\s/g,"_")}`]||[]).length,0),0);
-        const phPct=phTotal?Math.round(phDone/phTotal*100):0;
-        return(
-          <div key={pi} style={{background:C.surfaceAlt,borderRadius:8,border:`1px solid ${C.border}`,marginBottom:12,overflow:"hidden"}}>
-            <div style={{background:ph.color,padding:"10px 16px",display:"flex",justifyContent:"space-between",alignItems:"center"}}>
-              <span style={{fontSize:13,fontWeight:"700",color:"#000"}}>Phase {ph.id} — {ph.title}</span>
-              <span style={{fontFamily:"'Courier New',monospace",fontSize:14,fontWeight:"700",color:"#000"}}>{phPct}%</span>
-            </div>
-            <div style={{padding:"12px 16px"}}>
-              <div style={{height:5,background:C.border,borderRadius:3,marginBottom:12,overflow:"hidden"}}>
-                <div style={{height:"100%",width:`${phPct}%`,background:ph.color,borderRadius:3}}/>
-              </div>
-              <div style={{display:"grid",gridTemplateColumns:"repeat(3,1fr)",gap:8}}>
-                {ph.sessions.map((sess,si)=>{
-                  const sDone=sess.exercises.reduce((a,ex)=>a+(progress[`p${pi}_s${si}_${ex.name.replace(/\s/g,"_")}`]||[]).length,0);
-                  const sTotal=sess.exercises.reduce((a,ex)=>a+ex.numSets,0);
-                  const sPct=sTotal?Math.round(sDone/sTotal*100):0;
-                  return(
-                    <div key={si} style={{background:C.surface,borderRadius:6,padding:"8px 10px",border:`1px solid ${C.border}`}}>
-                      <div style={{fontSize:11,fontWeight:"700",color:ph.color,marginBottom:3}}>{sess.day}</div>
-                      <div style={{height:4,background:C.border,borderRadius:2,overflow:"hidden"}}>
-                        <div style={{height:"100%",width:`${sPct}%`,background:ph.color,borderRadius:2}}/>
-                      </div>
-                      <div style={{fontSize:10,color:C.textMuted,marginTop:4}}>{sDone}/{sTotal} sets</div>
-                    </div>
-                  );
-                })}
-              </div>
-            </div>
-          </div>
-        );
-      })}
+      {idle && (
+        <button onClick={cyclePreset} title="Change duration"
+          style={{background:"#222",border:"none",color:"#888",height:24,borderRadius:6,
+                  cursor:"pointer",fontSize:9,fontWeight:700,fontFamily:"var(--mono)",
+                  display:"flex",alignItems:"center",justifyContent:"center",
+                  padding:"0 7px",lineHeight:1,flexShrink:0,letterSpacing:0.3}}>
+          {fmtTime(M_PRE[(pi2+1)%M_PRE.length])}
+        </button>
+      )}
     </div>
   );
 }
 
-// ─── MAIN APP ────────────────────────────────────────────────────────
-function App() {
-  const [tab, setTab]           = useState("program");
-  const [pi, setPi]             = useState(0);
-  const [di, setDi]             = useState(0);
-  const [showArm, setShowArm]   = useState(false);
-  const [duration, setDuration] = useState(20);
-  const [progress, setProgress] = useState(() => loadProgress());
+function ExCard({ex,ph,done,onToggle}) {
+  const [open,setOpen] = useState(false);
+  const pd = ex.p[ph];
+  if (!pd || pd.s===0) return null;
+  const full = done >= pd.s;
 
-  useEffect(() => { saveProgress(progress); }, [progress]);
-
-  const toggleSet = useCallback((exKey, setIdx) => {
-    setProgress(prev => {
-      const cur = prev[exKey] || [];
-      const next = cur.includes(setIdx) ? cur.filter(i=>i!==setIdx) : [...cur, setIdx];
-      return { ...prev, [exKey]: next };
-    });
-  }, []);
-
-  const phase = phases[pi];
-  const session = phase.sessions[di];
-  const armData = armFinishers[phase.armKey];
-  const dayKey = ["A","B","C"][di];
-  const armExsAll = armData[dayKey];
-  const tier = getTierForDuration(duration);
-  const sessionKey = `p${pi}_s${di}`;
-  const armKey = `arm_p${pi}_s${di}`;
-
-  // Compute active exercises based on duration tier
-  const activeMain = getActiveExercises(session.exercises, tier.mainCount);
-  const activeArm  = tier.segments.arm ? getActiveArmExercises(armExsAll, tier.armCount) : [];
-  const inactiveMain = session.exercises.filter(e => !activeMain.includes(e));
-  const estimatedMins = estimateMinutes(activeMain, activeArm, tier);
-
-  const totalDone = Object.values(progress).reduce((a,v)=>a+(v||[]).length,0);
-
-  const tabs = [
-    {id:"program",label:"Program"},
-    {id:"overview",label:"Overview"},
-    {id:"mobility",label:"Mobility"},
-    {id:"schedule",label:"Schedule"},
-    {id:"transfer",label:"Transfer"},
-    {id:"progress",label:"Progress" + (totalDone>0 ? " (" + totalDone + ")" : "")},
-  ];
+  function click(n) {
+    if (n<=done) onToggle(ex.id, n-1);
+    else onToggle(ex.id, n);
+  }
 
   return (
-    <div style={{background:C.bg,minHeight:"100vh",color:C.text,fontFamily:"-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif"}}>
-      {/* Sticky header */}
-      <div style={{background:C.surface,borderBottom:`1px solid ${C.border}`,padding:"16px 16px 0",position:"sticky",top:0,zIndex:100}}>
-        <div style={{fontSize:10,letterSpacing:"0.2em",color:C.gold,textTransform:"uppercase",fontWeight:"700",marginBottom:3}}>12-Week · 3×/Week · Golf + Arm</div>
-        <h1 style={{fontSize:20,fontWeight:"800",color:C.text,marginBottom:12}}>Golf Kettlebell Program</h1>
-        <div style={{display:"flex",gap:2,overflowX:"auto",scrollbarWidth:"none",paddingBottom:1}}>
-          {tabs.map(t=>(
-            <button key={t.id} onClick={()=>setTab(t.id)} style={{padding:"8px 14px",borderRadius:"6px 6px 0 0",border:"none",cursor:"pointer",fontSize:12,fontWeight:"700",whiteSpace:"nowrap",flexShrink:0,background:tab===t.id?C.bg:"transparent",color:tab===t.id?C.text:C.textMuted,borderBottom:tab===t.id?"none":`1px solid ${C.border}`}}>{t.label}</button>
-          ))}
+    <div className={"excard"+(ex.seg==="finisher"?" finisher":"")+(full?" done":"")}>
+      <div className="exhdr">
+        <div style={{flex:1}}>
+          <div className="exname">{ex.name}</div>
+          <div className="exmeta">{pd.s}×{pd.r} · {pd.l}</div>
+        </div>
+        <div className="exbtns">
+          <button className={"ctoggle"+(open?" open":"")} onClick={()=>setOpen(o=>!o)}>
+            {open?"HIDE":"CUES"}
+          </button>
         </div>
       </div>
+      <div className="setrow">
+        {Array.from({length:pd.s},(_,i)=>(
+          <SetBtn key={i} num={i+1} done={done>i} onClick={()=>click(i+1)}/>
+        ))}
+        <div style={{marginLeft:"auto",display:"flex",alignItems:"center",gap:8}}>
+          <MiniTimer/>
+          <span className={"sfrac"+(full?" full":"")}>{done}/{pd.s}</span>
+        </div>
+      </div>
+      {open && (
+        <div className="cuespanel">
+          <div className="cues-target">Target: {ex.target}</div>
+          <div className="cues-text">{ex.cues}</div>
+          {pd.n && <div className="cues-notes">Phase {ph}: {pd.n}</div>}
+          {ex.golf && <div className="cues-golf">⛳ {ex.golf}</div>}
+        </div>
+      )}
+    </div>
+  );
+}
 
-      <div style={{height:"calc(100vh - 108px)",overflowY:"auto",WebkitOverflowScrolling:"touch",padding:"20px 16px 40px"}}>
 
-        {/* ── PROGRAM ── */}
-        {tab==="program"&&(
-          <div>
-            {/* Duration Slider */}
-            <DurationSlider
-              value={duration}
-              onChange={setDuration}
-              tier={tier}
-              mainCount={activeMain.length}
-              armCount={activeArm.length}
-            />
+function TrainTab({st,upd}) {
+  const ph = getPhase(st.week);
+  const dl = isDeload(st.week);
+  const dayData = DAYS[st.day];
+  const sk = todayKey(st.day);
+  const ss = (st.sessions&&st.sessions[sk])||{};
+  const TIERS = [15,20,30,40,50];
+  const TNAMES = {15:"Express",20:"Quick",30:"Standard",40:"Extended",50:"Full"};
+  const pi = PI[ph];
 
-            <TimerPanel phaseColor={phase.color}/>
+  function maxPri(d){ return d<=20?1:d<=35?2:3; }
+  function getVis() {
+    const elig = dayData.exercises.filter(e=>e.p[ph]&&e.p[ph].s>0);
+    if (st.dur===15) return elig.filter(e=>e.pri===1).slice(0,3);
+    return elig.filter(e=>e.pri<=maxPri(st.dur));
+  }
+  const vis = getVis();
+  const allElig = dayData.exercises.filter(e=>e.p[ph]&&e.p[ph].s>0);
+  const locked = allElig.filter(e=>!vis.find(v=>v.id===e.id));
 
-            {/* Phase pills */}
-            <div style={{display:"flex",gap:8,marginBottom:14,flexWrap:"wrap"}}>
-              {phases.map((ph,i)=>(
-                <button key={i} onClick={()=>{setPi(i);setDi(0);setShowArm(false);}} style={{padding:"7px 14px",borderRadius:6,border:`1.5px solid ${pi===i?ph.color:C.border}`,background:pi===i?`${ph.color}18`:"transparent",color:pi===i?ph.color:C.textSub,fontSize:12,fontWeight:"700",cursor:"pointer",boxShadow:pi===i?`0 0 12px ${ph.glow}`:"none"}}>
-                  {ph.label}<span style={{marginLeft:5,fontSize:10,opacity:0.7}}>Wks {ph.weeks}</span>
-                </button>
-              ))}
-            </div>
+  let tot=0,comp=0;
+  vis.forEach(e=>{
+    const pd=e.p[ph]; if(!pd||!pd.s) return;
+    const s=dl?Math.ceil(pd.s*0.6):pd.s;
+    tot+=s; comp+=Math.min(ss[e.id]||0,s);
+  });
+  const pct = tot>0?Math.round(comp/tot*100):0;
 
-            {/* Phase banner */}
-            <div style={{background:`linear-gradient(135deg,${phase.color}22,${phase.color}08)`,border:`1px solid ${phase.color}40`,borderRadius:10,padding:"12px 16px",marginBottom:14}}>
-              <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",flexWrap:"wrap",gap:8}}>
-                <div>
-                  <div style={{fontSize:16,fontWeight:"800",color:phase.color,marginBottom:2}}>Phase {phase.id} — {phase.title}</div>
-                  <div style={{fontSize:11,color:C.textSub,fontStyle:"italic"}}>{phase.focus}</div>
-                </div>
-                <div style={{display:"flex",gap:14}}>
-                  {[["RPE",phase.rpe],["Volume",phase.volume],["Est.",`~${estimatedMins}m`]].map(([l,v])=>(
-                    <div key={l} style={{textAlign:"center"}}>
-                      <div style={{fontSize:9,color:C.textMuted,letterSpacing:"0.08em",textTransform:"uppercase"}}>{l}</div>
-                      <div style={{fontSize:14,fontWeight:"800",color:l==="Est."?tier.timerColor:phase.color}}>{v}</div>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            </div>
+  function toggle(id,cnt) {
+    const ns=Object.assign({},st.sessions||{});
+    ns[sk]=Object.assign({},ss);
+    ns[sk][id]=Math.max(0,cnt);
+    upd(Object.assign({},st,{sessions:ns}));
+  }
 
-            {/* Day + Arm selector */}
-            <div style={{display:"flex",gap:6,marginBottom:14}}>
-              {phase.sessions.map((s,i)=>{
-                const sk=`p${pi}_s${i}`;
-                const tot=s.exercises.reduce((a,e)=>a+e.numSets,0);
-                const dn=s.exercises.reduce((a,e)=>a+(progress[`${sk}_${e.name.replace(/\s/g,"_")}`]||[]).length,0);
-                const active=di===i&&!showArm;
-                return(
-                  <button key={i} onClick={()=>{setDi(i);setShowArm(false);}} style={{flex:1,padding:"10px 4px",borderRadius:6,border:`1.5px solid ${active?phase.color:C.border}`,background:active?`${phase.color}18`:C.surfaceAlt,cursor:"pointer",textAlign:"center"}}>
-                    <div style={{fontSize:12,fontWeight:"800",color:active?phase.color:C.textSub}}>{s.day}</div>
-                    <div style={{fontSize:9,color:active?phase.color:C.textMuted,marginTop:1,letterSpacing:"0.05em"}}>MAIN</div>
-                    <div style={{height:3,background:C.border,borderRadius:2,marginTop:5,overflow:"hidden"}}>
-                      <div style={{height:"100%",width:`${tot?dn/tot*100:0}%`,background:phase.color,borderRadius:2}}/>
-                    </div>
-                  </button>
-                );
-              })}
-              {tier.segments.arm&&(
-                <button onClick={()=>setShowArm(a=>!a)} style={{flex:1,padding:"10px 4px",borderRadius:6,border:`1.5px solid ${showArm?C.purple:C.border}`,background:showArm?C.purpleDim:C.surfaceAlt,cursor:"pointer",textAlign:"center"}}>
-                  <div style={{fontSize:12,fontWeight:"800",color:showArm?C.purple:C.textSub}}>Seg E</div>
-                  <div style={{fontSize:9,color:showArm?C.purple:C.textMuted,marginTop:1,letterSpacing:"0.05em"}}>ARMS</div>
-                  {(()=>{const tot=armExsAll.reduce((a,e)=>a+e.numSets,0);const dn=armExsAll.reduce((a,e)=>a+(progress[`${armKey}_${e.name.replace(/\s/g,"_")}`]||[]).length,0);return(<div style={{height:3,background:C.border,borderRadius:2,marginTop:5,overflow:"hidden"}}><div style={{height:"100%",width:`${tot?dn/tot*100:0}%`,background:C.purple,borderRadius:2}}/></div>);})()}
-                </button>
-              )}
-            </div>
-
-            {/* Main exercises */}
-            {!showArm&&(
-              <>
-                {/* Mobility reminder if active */}
-                {tier.segments.mobility&&(
-                  <div style={{background:`${C.green}15`,border:`1px solid ${C.green}40`,borderRadius:8,padding:"10px 14px",marginBottom:12}}>
-                    <div style={{fontSize:11,fontWeight:"700",color:C.green,marginBottom:2}}>⟳ Start with 8-min Mobility Activation</div>
-                    <div style={{fontSize:11,color:C.textSub}}>Hip 90/90 · Thoracic rotation · Shoulder CARs · Ankle dorsiflexion · Dead Bug activation set — see Mobility tab for full protocol.</div>
-                  </div>
-                )}
-
-                <div style={{background:C.surfaceAlt,border:`1px solid ${C.border}`,borderRadius:10,overflow:"hidden",marginBottom:14}}>
-                  <div style={{padding:"10px 16px",background:`${phase.color}18`,borderBottom:`1px solid ${C.border}`}}>
-                    <div style={{display:"flex",justifyContent:"space-between",alignItems:"center"}}>
-                      <div style={{fontSize:13,fontWeight:"700",color:phase.color}}>{session.subtitle}</div>
-                      <div style={{fontSize:11,color:tier.timerColor,fontWeight:"700"}}>{tier.badge} {activeMain.length} exercises</div>
-                    </div>
-                    <div style={{fontSize:10,color:C.textMuted,marginTop:2}}>
-                      Priority dot: <span style={{color:phase.color}}>●</span> core  <span style={{color:C.gold}}>●</span> extended  <span style={{color:C.border}}>●</span> bonus · Tap CUES for technique
-                    </div>
-                  </div>
-                  {/* Active exercises */}
-                  {activeMain.map((ex,i)=>(
-                    <ExRow key={ex.name} ex={ex} idx={i} phaseColor={phase.color} sessionKey={sessionKey} progress={progress} onToggle={toggleSet} isArm={false} dimmed={false}/>
-                  ))}
-                  {/* Dimmed inactive exercises */}
-                  {inactiveMain.length>0&&(
-                    <>
-                      <div style={{padding:"6px 16px",background:C.surface,borderBottom:`1px solid ${C.border}`}}>
-                        <div style={{fontSize:10,color:C.textMuted,letterSpacing:"0.08em",textTransform:"uppercase"}}>Not included at {duration} min — increase duration to unlock</div>
-                      </div>
-                      {inactiveMain.map((ex,i)=>(
-                        <ExRow key={ex.name} ex={ex} idx={i+activeMain.length} phaseColor={phase.color} sessionKey={sessionKey} progress={progress} onToggle={toggleSet} isArm={false} dimmed={true}/>
-                      ))}
-                    </>
-                  )}
-                </div>
-
-                <STitle>Week Notes</STitle>
-                {phase.weekNotes.map((wn,i)=>(
-                  <div key={i} style={{background:C.surfaceAlt,border:`1px solid ${C.border}`,borderLeft:`3px solid ${wn.label.includes("Deload")||wn.label.includes("Bench")?C.gold:phase.color}`,borderRadius:4,padding:"10px 14px",marginBottom:8}}>
-                    <div style={{fontSize:11,fontWeight:"700",color:wn.label.includes("Deload")||wn.label.includes("Bench")?C.gold:phase.color,marginBottom:3}}>{wn.label}</div>
-                    <div style={{fontSize:13,color:C.textSub,lineHeight:1.65}}>{wn.note}</div>
-                  </div>
-                ))}
-              </>
-            )}
-
-            {/* Arm finisher */}
-            {showArm&&tier.segments.arm&&(
-              <>
-                <div style={{background:C.purpleDim,border:`1px solid ${C.purple}40`,borderRadius:8,padding:"11px 16px",marginBottom:12}}>
-                  <div style={{fontSize:13,fontWeight:"700",color:C.purple,marginBottom:3}}>{armData.label} — {session.day}</div>
-                  <div style={{fontSize:12,color:C.textSub,lineHeight:1.6}}>{armData.note}</div>
-                </div>
-                <div style={{background:C.surfaceAlt,border:`1px solid ${C.purple}40`,borderRadius:10,overflow:"hidden",marginBottom:12}}>
-                  <div style={{padding:"10px 16px",background:`${C.purple}18`,borderBottom:`1px solid ${C.border}`}}>
-                    <div style={{display:"flex",justifyContent:"space-between",alignItems:"center"}}>
-                      <div style={{fontSize:11,fontWeight:"700",color:C.purple}}>Segment E — Arm Finisher</div>
-                      <div style={{fontSize:11,color:C.purple,fontWeight:"700"}}>{activeArm.length} exercises at {duration}m</div>
-                    </div>
-                  </div>
-                  {activeArm.map((ex,i)=>(
-                    <ExRow key={ex.name} ex={ex} idx={i} phaseColor={C.purple} sessionKey={armKey} progress={progress} onToggle={toggleSet} isArm={true} dimmed={false}/>
-                  ))}
-                  {armExsAll.filter(e=>!activeArm.includes(e)).map((ex,i)=>(
-                    <ExRow key={ex.name} ex={ex} idx={i+activeArm.length} phaseColor={C.purple} sessionKey={armKey} progress={progress} onToggle={toggleSet} isArm={true} dimmed={true}/>
-                  ))}
-                </div>
-              </>
-            )}
+  return (
+    <div>
+      <div className="tc">
+        <div className="tc-row1">
+          <div style={{display:"flex",alignItems:"center",gap:8}}>
+            <span className="phase-lbl" style={{color:pi.col}}>{pi.label} · {pi.name}</span>
+            {dl && <span className="deload-flag">DELOAD</span>}
           </div>
-        )}
-
-        {/* ── OVERVIEW ── */}
-        {tab==="overview"&&(
-          <div>
-            <STitle>Physiological Rationale</STitle>
-            <p style={{fontSize:13,lineHeight:1.75,color:C.textSub,marginBottom:18}}>
-              Ground-up, multi-segmental rotational training with a dedicated <strong style={{color:C.purple}}>Arm Finisher (Segment E)</strong>.
-              The session duration slider intelligently selects exercises by priority — priority-1 (core) movements always load first, extended and bonus movements unlock as time increases.
-            </p>
-            <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:10,marginBottom:20}}>
-              {[{d:"Hip Extension Power",a:"Posterior chain RFD",m:"KB Swing, Deadlift",c:PC[0]},{d:"Rotational Force Transfer",a:"Anti-rotation under load",m:"Rotational Clean, Windmill",c:PC[0]},{d:"Lead-Side Stability",a:"Unilateral loaded carry",m:"Suitcase Carry, Press",c:PC[1]},{d:"Club Face Control",a:"Grip-intensive loading",m:"Swing, Snatch, BU Press",c:PC[1]},{d:"Thoracic Mobility",a:"Open-chain scapular loading",m:"Turkish Get-Up, Windmill",c:PC[2]},{d:"Arm Size & Definition",a:"Isolation + TUT + density",m:"Curl/Extension Finishers",c:C.purple}].map((r,i)=>(
-                <div key={i} style={{background:C.surfaceAlt,border:`1px solid ${r.c===C.purple?C.purple+"60":C.border}`,borderRadius:8,padding:"12px 14px",borderLeft:`3px solid ${r.c}`}}>
-                  <div style={{fontSize:10,fontWeight:"700",color:r.c,textTransform:"uppercase",letterSpacing:"0.06em",marginBottom:4}}>{r.d}</div>
-                  <div style={{fontSize:13,color:C.text,marginBottom:2}}>{r.a}</div>
-                  <div style={{fontSize:11,color:C.textMuted,fontStyle:"italic"}}>{r.m}</div>
-                </div>
-              ))}
-            </div>
-            <STitle>Duration Tiers</STitle>
-            <div style={{background:C.surfaceAlt,border:`1px solid ${C.border}`,borderRadius:10,overflow:"hidden",marginBottom:20}}>
-              {DURATION_TIERS.map((t,i)=>(
-                <div key={t.mins} style={{display:"flex",alignItems:"center",gap:12,padding:"11px 16px",borderBottom:i<DURATION_TIERS.length-1?`1px solid ${C.border}`:"none",background:i%2===0?"transparent":C.surface}}>
-                  <div style={{width:42,height:42,borderRadius:8,background:`${t.timerColor}20`,border:`1.5px solid ${t.timerColor}50`,display:"flex",alignItems:"center",justifyContent:"center",flexDirection:"column",flexShrink:0}}>
-                    <div style={{fontFamily:"'Courier New',monospace",fontSize:13,fontWeight:"800",color:t.timerColor,lineHeight:1}}>{t.mins}m</div>
-                  </div>
+          <div className="wk-ctrl">
+            <button className="wk-btn" onClick={()=>upd(Object.assign({},st,{week:Math.max(1,st.week-1)}))}>−</button>
+            <span className="wk-lbl">Wk {st.week}/12</span>
+            <button className="wk-btn" onClick={()=>upd(Object.assign({},st,{week:Math.min(12,st.week+1)}))}>+</button>
+          </div>
+        </div>
+        <div className="dur-row">
+          <span className="dur-lbl">Duration</span>
+          <div className="dur-btns">
+            {TIERS.map(d=>(
+              <button key={d} className={"dbtn"+(st.dur===d?" on":"")} onClick={()=>upd(Object.assign({},st,{dur:d}))}>{d}m</button>
+            ))}
+          </div>
+          <span className="dur-tier">{TNAMES[st.dur]}</span>
+        </div>
+        <div className="dtabs">
+          {Object.keys(DAYS).map(d=>{
+            const dk=todayKey(d),ds=(st.sessions&&st.sessions[dk])||{};
+            let dt=0,dd=0;
+            DAYS[d].exercises.forEach(e=>{const pd=e.p[ph];if(pd&&pd.s){dt+=pd.s;dd+=Math.min(ds[e.id]||0,pd.s);}});
+            const dp=dt>0?dd/dt:0;
+            return (
+              <button key={d} className={"dtab"+(st.day===d?" on":"")} onClick={()=>upd(Object.assign({},st,{day:d}))}>
+                <div className="dletter">{d}</div>
+                <div className="dname">{DAYS[d].label}</div>
+                {dp>0&&<div className="dprog" style={{width:(dp*100)+"%"}}/>}
+              </button>
+            );
+          })}
+        </div>
+      </div>
+      <div className="sbar">
+        <div className="sbar-muscles">{dayData.muscles}</div>
+        <div className="sbar-track"><div className="sbar-fill" style={{width:pct+"%"}}/></div>
+        <div className={"sbar-pct"+(pct===100?" done":"")}>{pct===100?"✓":pct+"%"}</div>
+      </div>
+      {dl && (
+        <div className="deload-banner">
+          DELOAD WEEK — Sets reduced 40%, load maintained. Film swings and rows to audit technique.
+        </div>
+      )}
+      <div className="exlist">
+        {vis.map(e=>{
+          const pd=e.p[ph],sT=dl?Math.ceil(pd.s*0.6):pd.s;
+          const eA=dl?Object.assign({},e,{p:Object.assign({},e.p,{[ph]:Object.assign({},pd,{s:sT})})}):e;
+          return (
+            <ExCard key={e.id} ex={eA} ph={ph} done={ss[e.id]||0} onToggle={toggle}/>
+          );
+        })}
+        {locked.length>0&&(
+          <div style={{marginTop:4}}>
+            <div className="locked-hdr">LOCKED — increase duration to unlock</div>
+            {locked.map(e=>(
+              <div key={e.id} className="excard locked" style={{marginBottom:8}}>
+                <div className="exhdr">
                   <div style={{flex:1}}>
-                    <div style={{fontSize:13,fontWeight:"700",color:t.timerColor}}>{t.badge} {t.label}</div>
-                    <div style={{fontSize:12,color:C.textSub,marginTop:1}}>{t.desc}</div>
+                    <div className="exname">{e.name}</div>
+                    <div className="exmeta">{e.p[ph].s}×{e.p[ph].r} · {e.p[ph].l}</div>
                   </div>
-                  <div style={{display:"flex",gap:4,flexShrink:0}}>
-                    {[{l:"M",on:t.segments.mobility,c:C.green},{l:"C",on:t.segments.main,c:C.gold},{l:"A",on:t.segments.arm,c:C.purple}].map(s=>(
-                      <div key={s.l} style={{width:20,height:20,borderRadius:4,background:s.on?`${s.c}25`:C.border,color:s.on?s.c:C.textMuted,fontSize:9,fontWeight:"800",display:"flex",alignItems:"center",justifyContent:"center"}}>{s.l}</div>
-                    ))}
-                  </div>
+                  <div className="lbadge">LOCKED</div>
                 </div>
-              ))}
-            </div>
-            <STitle>Session Architecture</STitle>
-            <div style={{background:C.surfaceAlt,border:`1px solid ${C.border}`,borderRadius:10,overflow:"hidden"}}>
-              {[["A — Mobility Activation","8–10 min","Hip 90/90, thoracic rotation, shoulder CARs, ankle dorsiflexion",C.green,"30m only"],["B — Neural Activation","5 min","Loaded hip hinge, scapular seating, breathing reset",C.green,"30m only"],["C — Main Training Block","varies","Priority-ranked movements — count set by duration slider",C.gold,"always"],["D — Breathwork Recovery","5 min","Crocodile breathing, nasal recovery, parasympathetic reset",PC[1],"always"],["E — Arm Finisher","10–12 min","Biceps / triceps / brachialis / forearm — phase-specific",C.purple,"20m+"]].map((s,i)=>(
-                <div key={i} style={{display:"flex",padding:"11px 16px",borderBottom:i<4?`1px solid ${C.border}`:"none",alignItems:"flex-start",gap:10}}>
-                  <div style={{width:8,height:8,borderRadius:"50%",background:s[3],flexShrink:0,marginTop:4}}/>
-                  <div style={{flex:1}}>
-                    <div style={{fontSize:12,fontWeight:"700",color:s[3]}}>{s[0]}</div>
-                    <div style={{fontSize:11,color:C.textSub,marginTop:2}}>{s[2]}</div>
-                  </div>
-                  <div style={{textAlign:"right",flexShrink:0}}>
-                    <div style={{fontSize:11,color:C.gold,fontWeight:"700"}}>{s[1]}</div>
-                    <div style={{fontSize:9,color:C.textMuted,marginTop:2}}>{s[4]}</div>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-        )}
-
-        {/* ── MOBILITY ── */}
-        {tab==="mobility"&&(
-          <div>
-            <STitle>Daily Mobility Activation (Seg A + B)</STitle>
-            <p style={{fontSize:13,lineHeight:1.75,color:C.textSub,marginBottom:18}}>Perform before every session. Included automatically at 30 min. At shorter durations, run this if you have time — it meaningfully improves performance and reduces injury risk.</p>
-            <div style={{background:C.surfaceAlt,border:`1px solid ${C.border}`,borderRadius:10,overflow:"hidden"}}>
-              <div style={{display:"grid",gridTemplateColumns:"1.8fr 1fr 2fr",padding:"9px 12px",background:C.surface}}>
-                {["Movement","Protocol","Purpose"].map(h=><div key={h} style={{fontSize:10,fontWeight:"700",color:C.textMuted,letterSpacing:"0.08em",textTransform:"uppercase"}}>{h}</div>)}
-              </div>
-              {mobilityProtocol.map((m,i)=>(
-                <div key={i} style={{display:"grid",gridTemplateColumns:"1.8fr 1fr 2fr",padding:"10px 12px",borderBottom:i<mobilityProtocol.length-1?`1px solid ${C.border}`:"none",background:i%2===0?"transparent":C.surface}}>
-                  <div style={{fontSize:12,fontWeight:"700",color:C.text}}>{m.move}</div>
-                  <div style={{fontSize:11,color:C.green,fontWeight:"700"}}>{m.protocol}</div>
-                  <div style={{fontSize:11,color:C.textSub,lineHeight:1.5}}>{m.purpose}</div>
-                </div>
-              ))}
-            </div>
-          </div>
-        )}
-
-        {/* ── SCHEDULE ── */}
-        {tab==="schedule"&&(
-          <div>
-            <STitle>12-Week Master Schedule</STitle>
-            <p style={{fontSize:13,color:C.textSub,lineHeight:1.65,marginBottom:16}}>Non-consecutive days (Mon/Wed/Fri). Min 48 hrs between sessions. Golf rounds = active recovery.</p>
-            <div style={{display:"grid",gridTemplateColumns:"repeat(2,1fr)",gap:9,marginBottom:24}}>
-              {Array.from({length:12},(_,i)=>{const w=i+1;const phi=w<=4?0:w<=8?1:2;const ph=phases[phi];const isD=w===4||w===8||w===12;const isB=w===12;return(
-                <div key={w} style={{background:C.surfaceAlt,border:`1px solid ${isD?(isB?C.gold+"60":C.green+"50"):C.border}`,borderRadius:8,padding:"11px 13px",display:"flex",alignItems:"center",gap:11}}>
-                  <div style={{width:34,height:34,borderRadius:8,background:isD?(isB?C.gold:C.green):ph.color,display:"flex",alignItems:"center",justifyContent:"center",color:"#000",fontSize:14,fontWeight:"800",flexShrink:0}}>{w}</div>
-                  <div>
-                    <div style={{fontSize:10,color:C.textMuted,letterSpacing:"0.06em",textTransform:"uppercase"}}>Phase {["I","II","III"][phi]}</div>
-                    <div style={{fontSize:13,fontWeight:"700",color:isB?C.gold:isD?C.green:C.text}}>{isB?"Performance Benchmark":isD?"Deload — −40% volume":`${ph.title} — A/B/C + Arm`}</div>
-                  </div>
-                </div>
-              );})}
-            </div>
-          </div>
-        )}
-
-        {/* ── TRANSFER ── */}
-        {tab==="transfer"&&(
-          <div>
-            <STitle>Movement-to-Swing Correlations</STitle>
-            <div style={{display:"flex",flexDirection:"column",gap:8,marginBottom:24}}>
-              {[{m:"Two-Hand Swing",p:"Downswing P5–P7",t:"Posterior chain RFD — the primary driver of clubhead speed"},{m:"Rotational Clean",p:"Transition P4–P5",t:"Diagonal force pattern; trail hip to lead shoulder sequencing"},{m:"KB Windmill",p:"Follow-through P8–P9",t:"Lead-hip mobility; thoracic end-range rotation"},{m:"Turkish Get-Up",p:"Full swing overhead",t:"Glenohumeral stability; scapulothoracic loading capacity"},{m:"Suitcase Carry",p:"Impact P7",t:"Lead-side anti-lateral-flexion stiffness"},{m:"Bottoms-Up Press",p:"Impact / club face",t:"Wrist/forearm co-contraction; grip pressure regulation"},{m:"Single-Leg RDL",p:"Address / pivot",t:"Lead leg hip hinge; posterior chain eccentric control"},{m:"KB Snatch",p:"Full downswing sequence",t:"Proximal-to-distal power transfer; club lag analogue"}].map((t,i)=>(
-                <div key={i} style={{display:"grid",gridTemplateColumns:"1.5fr 1.3fr 2fr",background:C.surfaceAlt,border:`1px solid ${C.border}`,borderRadius:8,overflow:"hidden"}}>
-                  <div style={{padding:"11px 12px",borderRight:`1px solid ${C.border}`}}><div style={{fontSize:12,fontWeight:"700",color:C.text}}>{t.m}</div></div>
-                  <div style={{padding:"11px 12px",borderRight:`1px solid ${C.border}`,background:C.surface}}><div style={{fontSize:10,color:C.gold,fontWeight:"700",letterSpacing:"0.06em",textTransform:"uppercase"}}>{t.p}</div></div>
-                  <div style={{padding:"11px 12px"}}><div style={{fontSize:11,color:C.textSub,lineHeight:1.55}}>{t.t}</div></div>
-                </div>
-              ))}
-            </div>
-            <STitle>Red Flags — Modify or Discontinue</STitle>
-            {["Acute lumbar or SI joint pain during hip hinge — discontinue swings; regress to deadlift only.","Anterior shoulder pain with overhead pressing — eliminate BU press and overhead movements; consult sports medicine.","Lateral knee pain during single-leg RDL — evaluate hip abductor activation; reduce load.","Grip numbness or wrist pain during swings/cleans — assess grip technique; use chalk.","Persistent performance decline across consecutive weeks — mandatory recovery week."].map((flag,i)=>(
-              <div key={i} style={{display:"flex",gap:11,marginBottom:8,padding:"10px 13px",background:"#1C1008",border:"1px solid #5C3010",borderRadius:6}}>
-                <div style={{color:C.red,fontSize:12,lineHeight:1,marginTop:2,flexShrink:0}}>⚠</div>
-                <div style={{fontSize:13,color:C.textSub,lineHeight:1.65}}>{flag}</div>
               </div>
             ))}
           </div>
         )}
-
-        {/* ── PROGRESS ── */}
-        {tab==="progress"&&(
-          <ProgressView progress={progress} onClear={()=>{setProgress({});saveProgress({});}}/>
-        )}
-
       </div>
     </div>
   );
 }
 
-function STitle({children}){
-  return(
-    <div style={{marginBottom:12,marginTop:6}}>
-      <h2 style={{margin:0,fontSize:14,fontWeight:"800",color:C.text,letterSpacing:"0.02em",paddingBottom:8,borderBottom:`1px solid ${C.border}`}}>{children}</h2>
+function ProgressTab({st,onClear}) {
+  const ph = getPhase(st.week);
+  const sess = st.sessions||{};
+  let tot=0,comp=0;
+  const dstats={};
+  Object.keys(DAYS).forEach(d=>{
+    let dt=0,dd=0;
+    DAYS[d].exercises.forEach(e=>{
+      const pd=e.p[ph]; if(!pd||!pd.s) return;
+      dt+=pd.s;
+      Object.keys(sess).forEach(k=>{if(k.endsWith("-"+d))dd+=Math.min(sess[k][e.id]||0,pd.s);});
+    });
+    dstats[d]={done:dd,tot:dt}; tot+=dt; comp+=dd;
+  });
+  const totalSess=Object.keys(sess).length;
+  const opct=tot>0?Math.min(100,Math.round(comp/tot*100)):0;
+  const pi=PI[ph];
+
+  return (
+    <div className="tabcontent">
+      <div className="slabel">Phase Overview</div>
+      <div className="ocard" style={{borderColor:pi.col+"44"}}>
+        <div style={{display:"flex",alignItems:"flex-start",justifyContent:"space-between",marginBottom:4}}>
+          <div>
+            <div className="opct">{opct}%</div>
+            <div className="osub">sets completed · {totalSess} session{totalSess!==1?"s":""} logged</div>
+          </div>
+          <div className={"ppill"+(ph===3?" p3":"")} style={{background:pi.col,color:ph===3?"#fff":"#000"}}>{pi.label}</div>
+        </div>
+        <div className="ptk"><div className="pfill" style={{width:opct+"%"}}/></div>
+      </div>
+      <div className="slabel">Today</div>
+      <div className="sgrid">
+        {Object.keys(DAYS).map(d=>{
+          const dk=todayKey(d),ds=(st.sessions&&st.sessions[dk])||{};
+          let dt=0,dd=0;
+          DAYS[d].exercises.forEach(e=>{const pd=e.p[ph];if(pd&&pd.s){dt+=pd.s;dd+=Math.min(ds[e.id]||0,pd.s);}});
+          const pp=dt>0?Math.round(dd/dt*100):0;
+          return (
+            <div key={d} className="scard">
+              <div className="scard-lbl">Day {d} · {DAYS[d].label}</div>
+              <div className="scard-val" style={{color:pp===100?"#25996A":"#EBEBEB"}}>
+                {dd}<span style={{fontSize:16,color:"#888",fontWeight:500}}>/{dt}</span>
+              </div>
+              <div className="scard-sub">{pp}% complete</div>
+              <div className="ptk"><div className="pfill" style={{width:pp+"%",background:pp===100?"#25996A":undefined}}/></div>
+            </div>
+          );
+        })}
+      </div>
+      <div className="slabel">All-Time Totals</div>
+      <div className="sgrid">
+        {Object.keys(dstats).map(d=>(
+          <div key={d} className="scard">
+            <div className="scard-lbl">Day {d} · {DAYS[d].label}</div>
+            <div className="scard-val">{dstats[d].done}</div>
+            <div className="scard-sub">sets completed total</div>
+          </div>
+        ))}
+      </div>
+      <div className="slabel">Week {st.week} Focus</div>
+      <div className="bblock">
+        {pi.bullets.map((b,i)=>(
+          <div key={i} className="bitem"><span className="bdot">·</span>{b}</div>
+        ))}
+      </div>
+      <button className="clbtn" onClick={onClear}>Clear All Progress</button>
     </div>
   );
 }
 
+function ProgramTab() {
+  const [open,setOpen] = useState(null);
+  return (
+    <div className="tabcontent">
+      <div className="slabel">12-Week Phase Structure</div>
+      {[1,2,3].map(p=>{
+        const info=PI[p],isOpen=open===p;
+        return (
+          <div key={p} className="pblock">
+            <div className="pblock-hdr" onClick={()=>setOpen(isOpen?null:p)}>
+              <div>
+                <div className="pblock-name" style={{color:info.col}}>{info.label} — {info.name}</div>
+                <div className="pblock-wks">{info.weeks} · {info.ecc}</div>
+              </div>
+              <div style={{display:"flex",alignItems:"center",gap:8}}>
+                <div className="rpebadge">RPE {info.rpe}</div>
+                <div className={"chev"+(isOpen?" open":"")}>▼</div>
+              </div>
+            </div>
+            {isOpen&&(
+              <div className="pblock-body">
+                {info.bullets.map((b,i)=>(
+                  <div key={i} className="bitem"><span className="bdot">·</span>{b}</div>
+                ))}
+                <div className="pdeload">🔄 {info.deload}</div>
+              </div>
+            )}
+          </div>
+        );
+      })}
+      <div className="slabel" style={{marginTop:20}}>Day Split</div>
+      {Object.keys(DAYS).map(d=>(
+        <div key={d} className="dovcard">
+          <div><div className="dov-lbl">Day {d} — {DAYS[d].label}</div><div className="dov-msc">{DAYS[d].muscles}</div></div>
+          <div className="dov-cnt">{DAYS[d].exercises.filter(e=>e.p[1].s>0).length} exercises</div>
+        </div>
+      ))}
+      <div className="slabel" style={{marginTop:20}}>Equipment</div>
+      <div className="etable">
+        {EQUIP.map((e,i)=>(
+          <div key={i} className="erow">
+            <div className="ebell">{e.bell}</div>
+            <div><div className="erole">{e.role}</div><div className="emoves">{e.moves}</div></div>
+          </div>
+        ))}
+      </div>
+      <div className="slabel">Scheduling</div>
+      <div className="bblock">
+        {["4 sessions per week — minimum 48 hours between sessions",
+          "Recommended: Mon/Tue/Thu/Fri or Mon/Wed/Fri/Sat",
+          "Day A (Push) and Day C (Pull) can be consecutive — different muscle groups",
+          "Day B (Lower) needs 48 hrs after Day A — swings stress the same posterior chain",
+          "Golf rounds count as active recovery, not training days"].map((b,i)=>(
+          <div key={i} className="bitem"><span className="bdot">·</span>{b}</div>
+        ))}
+      </div>
+    </div>
+  );
+}
 
-ReactDOM.createRoot(document.getElementById("root")).render(
-  React.createElement(App, null)
-);
-  </script>
+function WarmupTab() {
+  return (
+    <div className="tabcontent">
+      <div className="slabel">Pre-Session Protocol</div>
+      <div style={{fontSize:13,color:"#888",marginBottom:14,lineHeight:1.6}}>
+        Required for the 50-min Full tier. Recommended for all sessions. Takes 5–8 minutes.
+      </div>
+      <div className="wucard">
+        {WU.map((w,i)=>(
+          <div key={i} className="wurow">
+            <div className="wunum">{i+1}</div>
+            <div><div className="wuname">{w.name}</div><div className="wupurp">{w.purp}</div></div>
+            <div className="wudur">{w.dur}</div>
+          </div>
+        ))}
+      </div>
+      <div className="slabel">Nutrition & Recovery</div>
+      <div className="nutgrid">
+        <div className="nutcard"><div className="nutval">0.7–1g</div><div className="nutlbl">Protein per lb bodyweight daily</div></div>
+        <div className="nutcard"><div className="nutval">7–9h</div><div className="nutlbl">Sleep — where the adaptation occurs</div></div>
+        <div className="nutcard"><div className="nutval">0.5oz</div><div className="nutlbl">Water per lb bodyweight — more on golf days</div></div>
+        <div className="nutcard"><div className="nutval">Wk 4,8,12</div><div className="nutlbl">Deload weeks — sets -40%, load maintained</div></div>
+      </div>
+      <div className="slabel">Soreness Protocol</div>
+      <div className="bblock">
+        {["DOMS expected weeks 1–2 as new patterns are loaded. Peaks 24–48 hours post-session.",
+          "Train through standard muscle soreness — reduce duration to 15–20 min and drop load 20–30%.",
+          "Rest only for sharp or joint-specific pain.",
+          "Golf rounds count as active recovery — walk 18, do not push the cart."].map((b,i)=>(
+          <div key={i} className="bitem"><span className="bdot">·</span>{b}</div>
+        ))}
+      </div>
+    </div>
+  );
+}
 
-  <script>
-    if ("serviceWorker" in navigator) {
-      window.addEventListener("load", function() {
-        navigator.serviceWorker.register("./sw.js")
-          .then(function(reg) { console.log("SW registered:", reg.scope); })
-          .catch(function(err) { console.log("SW error:", err); });
-      });
-    }
+function PrinciplesTab() {
+  const [open,setOpen] = useState(null);
+  return (
+    <div className="tabcontent">
+      <div className="slabel">Andy Galpin — 6 Hypertrophy Principles</div>
+      {GALPIN.map((p,i)=>(
+        <div key={i} className="princard">
+          <div className="prinhdr" onClick={()=>setOpen(open===i?null:i)}>
+            <div style={{flex:1}}>
+              <div className="prinnum">0{i+1}</div>
+              <div className="prinname">{p.name}</div>
+              <div className="prinsumm">{p.summ}</div>
+            </div>
+            <div className={"chev"+(open===i?" open":"")}>▼</div>
+          </div>
+          {open===i&&<div className="prindetail">{p.det}</div>}
+        </div>
+      ))}
+      <div className="slabel" style={{marginTop:20}}>About This Program</div>
+      <div className="bblock">
+        <div style={{fontSize:13,color:"#888",lineHeight:1.7}}>
+          Built for Ryan — pharmacist, Division Director, 7 handicap. Running alongside the 12-week golf KB program.
+          Single-arm press at 40 lb (above original prescription). Next bell purchases: second 40 lb for double
+          press/row at 80 lb combined, then 53 lb for single-arm progression.
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ── APP ───────────────────────────────────────────────────────
+const INIT = { week:1, dur:30, day:"A", tab:"train", sessions:{} };
+const STORE_KEY = "kb-hyp-v2";
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORE_KEY);
+    if (raw) return Object.assign({}, INIT, JSON.parse(raw));
+  } catch (e) {}
+  return INIT;
+}
+function saveState(s) {
+  try { localStorage.setItem(STORE_KEY, JSON.stringify(s)); } catch (e) {}
+}
+const TABS = [
+  {id:"train",l:"TRAIN"},{id:"progress",l:"PROGRESS"},{id:"program",l:"PROGRAM"},
+  {id:"warmup",l:"WARM-UP"},{id:"principles",l:"PRINCIPLES"},
+];
+
+function App() {
+  const [st,setSt] = useState(loadState);
+  function upd(s){ setSt(s); saveState(s); }
+  function clearAll(){ if(window.confirm("Clear all set progress?")) upd(Object.assign({},st,{sessions:{}})); }
+
+  const ph = getPhase(st.week);
+  const pi = PI[ph];
+
+  return (
+    <>
+            <div id="app">
+        <div className="hdr">
+          <div className="hdr-title">KB <span>Hypertrophy</span></div>
+          <div className={"ppill"+(ph===3?" p3":"")} style={{background:pi.col,color:ph===3?"#fff":"#000"}}>{pi.label}</div>
+        </div>
+        <div className="scroll">
+          {st.tab==="train"      && <TrainTab st={st} upd={upd}/>}
+          {st.tab==="progress"   && <ProgressTab st={st} onClear={clearAll}/>}
+          {st.tab==="program"    && <ProgramTab/>}
+          {st.tab==="warmup"     && <WarmupTab/>}
+          {st.tab==="principles" && <PrinciplesTab/>}
+        </div>
+        <div className="nav">
+          {TABS.map(t=>(
+            <button key={t.id} className={"nbtn"+(st.tab===t.id?" on":"")} onClick={()=>upd(Object.assign({},st,{tab:t.id}))}>
+              <div className="ndot"/>
+              {t.l}
+            </button>
+          ))}
+        </div>
+      </div>
+    </>
+  );
+}
+
+
+const root = ReactDOM.createRoot(document.getElementById('root'));
+root.render(React.createElement(App));
+
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', function() {
+    navigator.serviceWorker.register('./sw.js').catch(function(e){ console.log('SW error', e); });
+  });
+}
+
   </script>
 </body>
 </html>
