@@ -194,7 +194,7 @@ body{background:var(--bg);color:var(--text);font-family:var(--sans);font-size:14
   <script src="https://unpkg.com/react@18/umd/react.production.min.js" crossorigin></script>
   <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js" crossorigin></script>
   <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
-  <script type="text/babel" data-presets="react">
+  <script type="text/babel-app" id="app-src">
 const { useState, useEffect, useRef } = React;
 
 
@@ -954,6 +954,19 @@ if ('serviceWorker' in navigator) {
   });
 }
 
+  </script>
+  <script>
+    // Manually transform the app source with the CLASSIC JSX runtime.
+    // Newer Babel defaults to the "automatic" runtime, which emits
+    // `import { jsx } from "react/jsx-runtime"` — that fails here because
+    // there's no module loader/bundler, only plain <script> tags.
+    var appSrc = document.getElementById('app-src').textContent;
+    var compiled = Babel.transform(appSrc, {
+      presets: [['react', { runtime: 'classic' }]]
+    }).code;
+    var appScript = document.createElement('script');
+    appScript.textContent = compiled;
+    document.body.appendChild(appScript);
   </script>
 </body>
 </html>
